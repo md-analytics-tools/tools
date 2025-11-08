@@ -1,0 +1,4029 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            http-equiv="Cache-Control"
+            content="no-cache, no-store, must-revalidate"
+        />
+        <meta http-equiv="Pragma" content="no-cache" />
+        <meta http-equiv="Expires" content="0" />
+        <title>Appointment Picker - Week View</title>
+
+        <link
+            rel="dns-prefetch"
+            href="https://appointment-service-40113428780.us-west1.run.app"
+        />
+        <link
+            rel="preconnect"
+            href="https://appointment-service-40113428780.us-west1.run.app"
+            crossorigin
+        />
+
+        <link rel="stylesheet" href="https://use.typekit.net/tvp8kst.css" />
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            
+            html {
+                width: 100%;
+                overflow-x: hidden;
+            }
+
+            body {
+                font-family: kyrial-display-pro, sans-serif !important;
+                background-color: #ffffff;
+                color: #267a87;
+                line-height: 1.6;
+                width: 100%;
+                min-width: 100%;
+                overflow-x: hidden;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .appointment-container {
+                width: 100%;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 15px 15px 0 15px;
+                background: #ffffff;
+            }
+
+            @media screen and (max-width: 768px) {
+                .appointment-container {
+                    margin: 0 !important;
+                    padding: 15px 0;
+                    max-width: none !important;
+                    width: 100% !important;
+                    min-width: 100%;
+                }
+            }
+
+            /* Desktop: Remove left/right padding to align with JotForm */
+            @media screen and (min-width: 769px) {
+                .appointment-container {
+                    padding-left: 0;
+                    padding-right: 0;
+                }
+            }
+
+            /* Form dropdowns styling */
+            .form-filters {
+                background: #ffffff;
+                padding: 20px 15px 0px 15px;
+                border-radius: 6px;
+                margin-bottom: 10px;
+            }
+            
+            @media screen and (max-width: 768px) {
+                .form-filters {
+                    padding-left: 15px;
+                    padding-right: 15px;
+                }
+            }
+
+            .form-line {
+                margin-bottom: 16px;
+            }
+
+            .form-line.inline-layout {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .form-line label {
+                display: block;
+                color: #267a87;
+                font-family: kyrial-display-pro, "Helvetica", Arial, sans-serif;
+                font-size: 14px;
+                font-weight: 600;
+                margin-bottom: 6px;
+            }
+
+            .form-line.inline-layout > label {
+                margin-bottom: 0;
+            }
+
+            .form-dropdown {
+                border-radius: 6px;
+                appearance: none;
+                margin: 0;
+                width: 100%;
+                padding: 12px 30px 12px 16px;
+                border: 1px solid #267a87;
+                background: #ffffff;
+                color: #267a87;
+                font-family: kyrial-display-pro, "Helvetica", Arial, sans-serif;
+                font-size: 16.8px;
+                cursor: pointer;
+                transition: border-color 0.3s ease;
+                background-image: url("data:image/svg+xml;charset=UTF-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path fill='%23267a87' d='M2 3.5 L5 6.5 L8 3.5 Z'/></svg>");
+                background-repeat: no-repeat;
+                background-position: right 12px center;
+                background-size: 10px 10px;
+            }
+
+            .form-dropdown:hover {
+                border-color: #319eaf;
+            }
+
+            .form-dropdown {
+                width: 100%;
+                padding: 10px 30px 10px 12px;
+                border: 1px solid #cccccc;
+                border-radius: 4px;
+                font-family: kyrial-display-pro, "Helvetica", Arial, sans-serif;
+                font-size: 22px;
+                color: #267a87;
+                background-color: #ffffff;
+                cursor: pointer;
+                transition: border-color 0.3s ease;
+                appearance: none;
+                position: relative;
+                background-image: url("data:image/svg+xml;charset=UTF-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path fill='%23267a87' d='M2 3.5 L5 6.5 L8 3.5 Z'/></svg>");
+                background-repeat: no-repeat;
+                background-position: right 12px center;
+                background-size: 10px 10px;
+            }
+
+            .custom-location-select .location-trigger {
+                display: flex;
+                align-items: center;
+                width: 100%;
+            }
+
+            .location-text {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .location-name {
+                font-size: 18px;
+                color: #267a87;
+                font-weight: 500;
+                line-height: 1.2;
+            }
+
+            .location-address {
+                font-size: 16px;
+                color: #267a87;
+                line-height: 1.2;
+                opacity: 0.9;
+            }
+
+            .custom-location-select .custom-select-trigger {
+                height: 60px;
+                padding: 8px 30px 8px 12px;
+            }
+
+            #providerSelect .custom-select-trigger {
+                height: 60px;
+            }
+
+            .custom-location-option {
+                padding: 10px 12px;
+            }
+
+            .custom-location-option .location-name {
+                font-size: 18px;
+                margin-bottom: 2px;
+            }
+
+            .custom-location-option .location-address {
+                font-size: 16px;
+            }
+
+            .form-line.inline-layout .form-dropdown {
+                background-image: url("data:image/svg+xml;charset=UTF-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path fill='%23267a87' d='M2 3.5 L5 6.5 L8 3.5 Z'/></svg>");
+                background-repeat: no-repeat;
+                background-position: right 12px center;
+                background-size: 10px 10px;
+            }
+
+            .form-line.inline-layout .form-dropdown {
+                flex: 1;
+            }
+
+            .form-line.inline-layout .custom-select {
+                flex: 1;
+            }
+
+            .form-dropdown:hover {
+                border-color: #267a87;
+            }
+
+            .form-dropdown:focus {
+                outline: none;
+                border-color: #267a87;
+                box-shadow: 0 0 0 2px rgba(38, 122, 135, 0.1);
+            }
+
+            /* Location Styles */
+            .location-radio-card {
+                border: 2px solid #d0e8eb;
+                border-radius: 8px;
+                padding: 14px;
+                margin-bottom: 12px;
+                cursor: pointer;
+                background: white;
+                transition: all 0.2s;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .location-radio-card:hover {
+                border-color: #00a69c;
+                box-shadow: 0 2px 8px rgba(0, 166, 156, 0.1);
+            }
+
+            .location-radio-card.selected {
+                border-color: #00a69c;
+                background: #f0f9fa;
+            }
+
+            .location-radio-card .location-pin-icon {
+                font-size: 24px;
+            }
+
+            .location-radio-card .location-card-info {
+                flex: 1;
+            }
+
+            .location-radio-card .location-card-info h4 {
+                color: #267a87;
+                font-size: 15px;
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+
+            .location-radio-card .location-card-info p {
+                color: #267a87;
+                font-size: 13px;
+            }
+
+            .location-radio-card .location-radio-button {
+                position: relative;
+                width: 20px;
+                height: 20px;
+                border: 2px solid #ccc;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .location-radio-card.selected .location-radio-button {
+                border-color: #00a69c;
+            }
+
+            .location-radio-card.selected .location-radio-button::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 10px;
+                height: 10px;
+                background: #00a69c;
+                border-radius: 50%;
+            }
+
+            /* Appointment Type Radio Buttons */
+            .appointment-type-section {
+                margin-bottom: 20px;
+            }
+
+            .appointment-type-section label.section-label {
+                display: block;
+                color: #267a87;
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 12px;
+            }
+
+            .radio-group {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .radio-option {
+                width: auto;
+                flex: 0 0 auto;
+            }
+
+            .radio-option input[type="radio"] {
+                position: absolute;
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            .radio-option label {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 10px 20px;
+                border: 2px solid #d0e8eb;
+                border-radius: 24px;
+                background: #ffffff;
+                color: #267a87;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                font-size: 14px;
+                font-weight: 500;
+                white-space: nowrap;
+            }
+
+            .radio-option input[type="radio"]:checked + label {
+                background: #00a69c;
+                border-color: #00a69c;
+                color: #ffffff;
+                font-weight: 500;
+            }
+
+            .radio-option label:hover {
+                border-color: #00a69c;
+            }
+
+            .radio-option input[type="radio"]:checked + label:hover {
+                background: #267a87;
+                border-color: #267a87;
+                color: #ffffff;
+            }
+
+            /* Provider Display Styles */
+            #providerContainer {
+                margin-bottom: 20px;
+            }
+
+            /* Single Provider - Static Summary Card */
+            .provider-static-summary {
+                background: #f0f9fa;
+                border-radius: 8px;
+                padding: 16px;
+                border: 1px solid #d0e8eb;
+            }
+
+            .provider-static-summary .provider-header {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .provider-static-summary .provider-photo-thumbnail {
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                object-fit: cover;
+                flex-shrink: 0;
+            }
+
+            .provider-static-summary .provider-photo-placeholder {
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #2e2b82 0%, #00a69c 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-weight: bold;
+                font-size: 20px;
+                flex-shrink: 0;
+            }
+
+            .provider-static-summary .provider-info-text h3 {
+                color: #267a87;
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 4px;
+                line-height: 1.3;
+            }
+
+            .provider-static-summary .provider-specialty-text {
+                color: #267a87;
+                font-size: 14px;
+            }
+
+            /* 2-3 Providers - Radio Cards */
+            .provider-radio-cards {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .provider-radio-card {
+                border: 2px solid #d0e8eb;
+                border-radius: 8px;
+                padding: 14px;
+                cursor: pointer;
+                transition: all 0.2s;
+                background: white;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .provider-radio-card:hover {
+                border-color: #00a69c;
+                box-shadow: 0 2px 8px rgba(0, 166, 156, 0.1);
+            }
+
+            .provider-radio-card.selected {
+                border-color: #00a69c;
+                background: #f0f9fa;
+            }
+
+            .provider-radio-card .provider-photo-thumbnail {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                object-fit: cover;
+                flex-shrink: 0;
+            }
+
+            .provider-radio-card .provider-photo-placeholder {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #2e2b82 0%, #00a69c 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-weight: bold;
+                font-size: 18px;
+                flex-shrink: 0;
+            }
+
+            .provider-radio-card .provider-card-info {
+                flex: 1;
+            }
+
+            .provider-radio-card .provider-card-info h4 {
+                color: #267a87;
+                font-size: 15px;
+                margin-bottom: 4px;
+                font-weight: 600;
+                line-height: 1.3;
+            }
+
+            .provider-radio-card .provider-card-specialty {
+                color: #267a87;
+                font-size: 13px;
+            }
+
+            .provider-radio-card .provider-radio-button {
+                width: 20px;
+                height: 20px;
+                border: 2px solid #ccc;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .provider-radio-card.selected .provider-radio-button {
+                border-color: #00a69c;
+            }
+
+            .provider-radio-card.selected .provider-radio-button::after {
+                content: "";
+                width: 10px;
+                height: 10px;
+                background: #00a69c;
+                border-radius: 50%;
+            }
+
+            /* 4-6 Providers - Grid */
+            .provider-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+
+            .provider-grid-item {
+                border: 2px solid #d0e8eb;
+                border-radius: 8px;
+                padding: 12px;
+                cursor: pointer;
+                background: white;
+                text-align: center;
+                transition: all 0.2s;
+            }
+
+            .provider-grid-item:hover {
+                border-color: #00a69c;
+                box-shadow: 0 2px 8px rgba(0, 166, 156, 0.1);
+            }
+
+            .provider-grid-item.selected {
+                border-color: #00a69c;
+                background: #f0f9fa;
+            }
+
+            .provider-grid-item .provider-photo-thumbnail {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                object-fit: cover;
+                margin: 0 auto 8px;
+            }
+
+            .provider-grid-item .provider-photo-placeholder {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #2e2b82 0%, #00a69c 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-weight: bold;
+                font-size: 16px;
+                margin: 0 auto 8px;
+            }
+
+            .provider-grid-item .provider-grid-name {
+                font-size: 13px;
+                font-weight: 600;
+                color: #267a87;
+                line-height: 1.3;
+                margin-bottom: 4px;
+            }
+
+            .provider-grid-item .provider-grid-specialty {
+                font-size: 11px;
+                color: #267a87;
+                line-height: 1.3;
+            }
+
+            @media (max-width: 600px) {
+                .provider-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            /* Location Styles (same pattern as providers) */
+            /* Single Location - Static Summary Card */
+            .location-static-card {
+                background: #f0f9fa;
+                border-radius: 8px;
+                padding: 16px;
+                border: 1px solid #d0e8eb;
+            }
+
+            .location-static-card .location-header {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .location-pin-icon {
+                font-size: 24px;
+                flex-shrink: 0;
+                line-height: 1;
+            }
+
+            .location-static-card .location-info h3 {
+                color: #267a87;
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+
+            .location-static-card .location-info .location-address {
+                color: #267a87;
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            /* 2-3 Locations - Radio Cards */
+            .location-radio-card {
+                border: 2px solid #d0e8eb;
+                border-radius: 8px;
+                padding: 14px;
+                margin-bottom: 12px;
+                cursor: pointer;
+                background: white;
+                transition: all 0.2s;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .location-radio-card:hover {
+                border-color: #00a69c;
+                box-shadow: 0 2px 8px rgba(0, 166, 156, 0.1);
+            }
+
+            .location-radio-card.selected {
+                border-color: #00a69c;
+                background: #f0f9fa;
+            }
+
+            .location-radio-card .location-pin-icon {
+                font-size: 24px;
+            }
+
+            .location-radio-card .location-card-info {
+                flex: 1;
+            }
+
+            .location-radio-card .location-card-info h4 {
+                color: #267a87;
+                font-size: 15px;
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+
+            .location-radio-card .location-card-info p {
+                color: #267a87;
+                font-size: 13px;
+            }
+
+            .location-radio-card .location-radio-button {
+                width: 20px;
+                height: 20px;
+                border: 2px solid #ccc;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .location-radio-card.selected .location-radio-button {
+                border-color: #00a69c;
+            }
+
+            .location-radio-card.selected .location-radio-button::after {
+                content: "";
+                width: 10px;
+                height: 10px;
+                background: #00a69c;
+                border-radius: 50%;
+            }
+
+            /* 4-6 Locations - Grid */
+            .location-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+
+            .location-grid-item {
+                border: 2px solid #d0e8eb;
+                border-radius: 8px;
+                padding: 12px;
+                cursor: pointer;
+                background: white;
+                text-align: center;
+                transition: all 0.2s;
+            }
+
+            .location-grid-item:hover {
+                border-color: #00a69c;
+                box-shadow: 0 2px 8px rgba(0, 166, 156, 0.1);
+            }
+
+            .location-grid-item.selected {
+                border-color: #00a69c;
+                background: #f0f9fa;
+            }
+
+            .location-grid-item .location-pin-icon {
+                font-size: 24px;
+                margin: 0 auto 8px;
+            }
+
+            .location-grid-item .location-grid-name {
+                font-size: 13px;
+                font-weight: 600;
+                color: #267a87;
+                line-height: 1.3;
+                margin-bottom: 4px;
+            }
+
+            .location-grid-item .location-grid-city {
+                font-size: 11px;
+                color: #267a87;
+                line-height: 1.3;
+            }
+
+            @media (max-width: 600px) {
+                .location-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            /* Custom dropdown with images */
+            .custom-select {
+                position: relative;
+                width: 100%;
+            }
+
+            .custom-select-trigger {
+                display: flex;
+                align-items: center;
+                padding: 10px 30px 10px 12px;
+                border: 1px solid #cccccc;
+                border-radius: 4px;
+                background-color: #ffffff;
+                cursor: pointer;
+                transition: border-color 0.3s ease;
+                position: relative;
+            }
+
+            .custom-select-trigger:after {
+                content: "▼";
+                position: absolute;
+                right: 12px;
+                font-size: 10px;
+                color: #267a87;
+            }
+
+            .custom-select-trigger:hover {
+                border-color: #267a87;
+            }
+
+            .custom-select.open .custom-select-trigger {
+                border-color: #267a87;
+                box-shadow: 0 0 0 2px rgba(38, 122, 135, 0.1);
+            }
+
+            .provider-photo {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                margin-right: 12px;
+                object-fit: cover;
+            }
+
+            /* Multi-photo container */
+            .provider-photo-container {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-right: 12px;
+                position: relative;
+            }
+
+            .provider-photo-container .provider-photo {
+                margin-right: 0;
+                position: relative;
+            }
+
+            .provider-photo-container .provider-photo:not(:first-child) {
+                filter: drop-shadow(
+                    -2px 0 var(--photo-blur) rgba(0, 0, 0, 0.2)
+                );
+            }
+
+            .provider-text {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .provider-name {
+                font-family: kyrial-display-pro, "Helvetica", Arial, sans-serif;
+                font-size: 18px;
+                color: #267a87;
+                font-weight: 500;
+                line-height: 1.2;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .provider-specialty {
+                font-size: 16px;
+                color: #267a87;
+                line-height: 1.2;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            /* Mobile responsive font sizing for provider names */
+            @media screen and (max-width: 600px) {
+                .provider-name {
+                    font-size: 16px;
+                }
+                .provider-specialty {
+                    font-size: 14px;
+                }
+            }
+
+            @media screen and (max-width: 400px) {
+                .provider-name {
+                    font-size: 14px;
+                }
+                .provider-specialty {
+                    font-size: 12px;
+                }
+            }
+
+            .custom-select-options {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #ffffff;
+                border: 1px solid #cccccc;
+                border-top: none;
+                border-radius: 0 0 4px 4px;
+                max-height: 200px;
+                overflow-y: auto;
+                display: none;
+                z-index: 100;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+            #providerSelect .custom-select-options {
+                max-height: 190px;
+            }
+
+            .custom-select.open .custom-select-options {
+                display: block;
+            }
+
+            .custom-select-option {
+                display: flex;
+                align-items: center;
+                padding: 10px 12px;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+
+            .custom-select-option:hover {
+                background-color: #f0f9fa;
+            }
+
+            /* Week View Container */
+            .week-view-container {
+                background: transparent;
+                margin-bottom: 20px;
+            }
+
+            .week-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 15px 0;
+                background: transparent;
+            }
+
+            .week-title .timezone-warning {
+                color: #d32f2f;
+                font-size: 14px;
+                display: block;
+                margin-top: 4px;
+            }
+
+            .week-nav-btn {
+                background: #319eaf;
+                color: white;
+                border: none;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                cursor: pointer;
+                font-size: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+            }
+
+            .week-nav-btn:hover {
+                background: #00a69c;
+                transform: scale(1.1);
+            }
+
+            .week-nav-btn:disabled {
+                background: #ccc;
+                cursor: not-allowed;
+                opacity: 0.5;
+            }
+
+            .week-title {
+                font-size: 18px;
+                font-weight: bold;
+                color: #2e2b82;
+                text-align: center;
+                flex: 1;
+            }
+
+            /* Week Grid */
+            .week-carousel-wrapper {
+                overflow: hidden;
+                width: 100%;
+                position: relative;
+            }
+
+            /* Replace grid min width and ensure children can shrink */
+            .week-carousel-track {
+                display: flex;
+                width: 300%;
+                transition: transform 0.3s ease-out;
+                will-change: transform;
+            }
+            .week-carousel-track.dragging {
+                transition: none;
+            }
+
+            /* CHANGED: allow columns to shrink below 110px and prevent intrinsic-width overflow */
+            .week-grid {
+                flex: 0 0 33.333%;
+                display: grid;
+                /* Mobile: 3 columns */
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                overflow: hidden;
+            }
+            
+            /* Desktop: 6 columns */
+            @media screen and (min-width: 768px) {
+                .week-grid {
+                    grid-template-columns: repeat(6, 1fr);
+                }
+            }
+
+            /* Ensure grid children and their content are allowed to shrink */
+            .day-column,
+            .day-column * {
+                min-width: 0;
+                box-sizing: border-box;
+            }
+
+            /* Provide padding on narrow screens for the week view */
+            @media screen and (max-width: 768px) {
+                .week-view-container {
+                    padding-left: 15px;
+                    padding-right: 15px;
+                    box-sizing: border-box;
+                }
+            }
+            .day-column {
+                border: 1px solid #f0f9fa;
+                border-radius: 12px;
+                min-height: 400px;
+                background: white;
+                overflow: hidden;
+            }
+
+            .day-header {
+                padding: 10px 6px;
+                text-align: center;
+                background: white;
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+
+            .day-name {
+                font-size: 13px;
+                font-weight: 600;
+                color: #267a87;
+                text-transform: uppercase;
+                margin-bottom: 4px;
+            }
+
+            .day-date {
+                font-size: 20px;
+                font-weight: bold;
+                color: #267a87;
+            }
+
+            .day-header.today {
+                background: #f0f9fa;
+            }
+
+            .day-header.today .day-date {
+                color: #00a69c;
+            }
+
+            .time-slots-column {
+                padding: 8px 6px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .time-slot-btn {
+                background: white;
+                border: 2px solid #f0f9fa;
+                border-radius: 6px;
+                padding: 7px 6px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                font-size: 12px;
+                font-weight: 400;
+                color: #267a87;
+                text-align: center;
+                outline: none;
+            }
+
+            /* Only apply hover on real hover devices (not touch) */
+            @media (hover: hover) and (pointer: fine) {
+                .time-slot-btn:hover {
+                    background: #f0f9fa;
+                    border-color: #00a69c;
+                    transform: translateY(-2px);
+                    box-shadow: 0 2px 8px rgba(0, 166, 156, 0.2);
+                }
+
+                .time-slot-btn.more-btn:hover {
+                    background: #00a69c;
+                    color: white;
+                }
+            }
+
+            /* Suppress hover during expansion */
+            .suppress-hover .time-slot-btn:hover {
+                background: white;
+                border-color: #f0f9fa;
+                transform: none;
+                box-shadow: none;
+            }
+
+            .time-slot-btn:active {
+                transform: translateY(0);
+            }
+
+            .time-slot-btn:focus {
+                outline: none;
+            }
+
+            .time-slot-btn.more-btn {
+                background: #f0f9fa;
+                border-color: #00a69c;
+                color: #00a69c;
+                font-weight: 700;
+            }
+
+            .no-slots-message {
+                padding: 20px;
+                text-align: center;
+                color: #999;
+                font-size: 13px;
+            }
+
+            /* Top Menu Toggle - Hidden when embedded */
+            .top-menu-container {
+                display: none; /* Hidden - managed by parent embed */
+                text-align: center;
+                padding: 20px 0 15px;
+                background: white;
+            }
+
+            .underline-toggle {
+                display: inline-flex;
+                gap: 30px;
+            }
+
+            .underline-toggle button {
+                padding: 10px 20px;
+                border: none;
+                background: transparent;
+                color: #267a87;
+                font-weight: 600;
+                font-size: 16px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                position: relative;
+                font-family: inherit;
+            }
+
+            .underline-toggle button::after {
+                content: "";
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 3px;
+                background: #00a69c;
+                transition: all 0.3s ease;
+                border-radius: 2px;
+            }
+
+            .underline-toggle button.active {
+                color: #2e2b82;
+            }
+
+            .underline-toggle button.active::after {
+                width: 100%;
+            }
+
+            .underline-toggle button:hover:not(.active) {
+                color: #00a69c;
+            }
+
+            /* Mobile Responsive */
+            @media (max-width: 768px) {
+                .week-title {
+                    font-size: 16px;
+                }
+
+                .day-date {
+                    font-size: 18px;
+                }
+
+                .top-menu-container {
+                    padding: 15px 0 10px;
+                }
+
+                .underline-toggle {
+                    gap: 20px;
+                }
+
+                .underline-toggle button {
+                    font-size: 15px;
+                    padding: 8px 15px;
+                }
+            }
+
+            /* Loading & Error States */
+
+            .error-message {
+                background: #ffe6e6;
+                border: 1px solid #ff9999;
+                color: #cc0000;
+                padding: 15px;
+                border-radius: 6px;
+                margin: 20px 0;
+                display: none;
+            }
+
+            .error-message.show {
+                display: block;
+            }
+
+            .error-message.offline {
+                background: #fff3cd;
+                border: 1px solid #ffecb5;
+                color: #856404;
+            }
+
+            .booking-card-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+                display: none;
+            }
+
+            .booking-card-overlay.active {
+                display: block;
+            }
+
+            .booking-card {
+                border: none;
+                border-radius: 6px;
+                overflow: hidden;
+                background: #ffffff;
+                width: 550px;
+                max-width: 90%;
+                margin: 0 auto;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 1000;
+            }
+
+            .booking-card-header {
+                background: #267a87;
+                color: white;
+                font-weight: bold;
+                padding: 16px 20px;
+                font-size: 18px;
+                text-align: center;
+            }
+
+            .booking-card-body {
+                padding: 20px;
+                background: #f1f1f1;
+                text-align: center;
+            }
+
+            .booking-card-body .booking-card-date {
+                color: #c72954 !important;
+                font-size: 16px;
+                text-align: center;
+                margin-bottom: 15px;
+                font-weight: 500;
+            }
+
+            .booking-card-body .urgent-info-container {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-top: 15px;
+                margin-bottom: 20px;
+                gap: 10px;
+            }
+
+            .booking-card-body .urgent-info-container img {
+                width: 50px;
+                height: 50px;
+                flex-shrink: 0;
+            }
+
+            .booking-card-body .urgent-info-text {
+                font-size: 16px;
+                color: #c72954 !important;
+                line-height: 1.5;
+                font-weight: bold;
+                text-align: left;
+            }
+
+            .urgent-badge {
+                background: #fff7cf;
+                color: #184b4f;
+                padding: 12px 16px;
+                border-radius: 6px;
+                font-weight: 600;
+                font-size: 18px;
+                margin-bottom: 16px;
+                text-align: center;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .booking-card-body p {
+                color: #267a87;
+                line-height: 1.5;
+                margin-bottom: 12px;
+                font-size: 16px;
+                text-align: left;
+            }
+
+            .booking-card-body p:last-child {
+                margin-bottom: 0;
+            }
+
+            .btn-urgent-close {
+                background: #00a69c;
+                color: #ffffff;
+                border: 2px solid #00a69c;
+                padding: 10px 16px;
+                border-radius: 6px;
+                font-size: 16px;
+                font-family: kyrial-display-pro, "Helvetica", Arial, sans-serif;
+                cursor: pointer;
+                transition:
+                    background-color 0.3s ease,
+                    color 0.3s ease,
+                    border-color 0.3s ease;
+                display: inline-block;
+                width: auto;
+                margin: 24px auto 24px;
+                font-weight: normal;
+            }
+
+            .btn-urgent-close:hover {
+                background: #267a87;
+                border: 2px solid #267a87;
+                color: #ffffff;
+                font-weight: bold;
+            }
+
+            /* Confirmation with teal border */
+            .confirmation {
+                background: #f0f9fa;
+                border: 1px solid #319eaf;
+                border-radius: 8px;
+                padding: 20px 10px;
+                margin: 0;
+                display: none;
+                position: relative;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+
+            .confirmation.show {
+                display: block;
+                animation: slideIn 0.3s ease;
+            }
+
+            /* Match Jotform field column width */
+            .confirm-inner {
+                max-width: 400px;
+                width: 100%;
+                margin: 0 auto;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            /* Desktop: ensure confirmation doesn't exceed JotForm width */
+            @media screen and (min-width: 769px) {
+                .confirmation {
+                    z-index: 10;
+                    max-width: 800px;
+                    margin: 0 auto;
+                }
+            }
+
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .confirmation h4 {
+                color: #267a87;
+                margin-bottom: 10px;
+                font-size: 18px;
+            }
+
+            .confirmation p {
+                color: #319eaf;
+                margin-bottom: 15px;
+            }
+
+            .btn-confirm {
+                background: #00a69c;
+                color: #ffffff;
+                border: 2px solid #00a69c;
+                padding: 11px 23px;
+                border-radius: 6px;
+                font-size: 16px;
+                font-family: kyrial-display-pro, "Helvetica", Arial, sans-serif;
+                cursor: pointer;
+                transition:
+                    background-color 0.3s ease,
+                    color 0.3s ease,
+                    border-color 0.3s ease;
+                font-weight: bold;
+                display: block;
+                width: 100%;
+                margin: 8px 0;
+                text-align: center;
+            }
+
+            .btn-confirm:hover {
+                background: #00a69c;
+                border-color: #00a69c;
+                color: #ffffff;
+            }
+
+            .btn-cancel {
+                background: #ffffff;
+                color: #319eaf;
+                border: 2px solid #319eaf;
+                padding: 10px 22px;
+                border-radius: 6px;
+                font-size: 16px;
+                font-family: kyrial-display-pro, "Helvetica", Arial, sans-serif;
+                cursor: pointer;
+                transition:
+                    background-color 0.3s ease,
+                    color 0.3s ease,
+                    border-color 0.3s ease;
+                display: block;
+                width: 100%;
+                margin: 8px 0;
+                text-align: center;
+                text-decoration: none;
+            }
+
+            .confirmation:has(.btn-cancel:hover) .btn-confirm {
+                background: #ffffff;
+                color: #319eaf;
+                border: 2px solid #319eaf;
+                font-weight: normal;
+            }
+
+            .btn-cancel:hover {
+                background: #00a69c;
+                color: #ffffff;
+                border: 2px solid #00a69c;
+                font-weight: bold;
+            }
+
+            .go-back-link {
+                color: #267a87;
+                font-size: 14px;
+                text-decoration: underline;
+                cursor: pointer;
+                margin-bottom: 8px;
+                display: inline-block;
+            }
+
+            .go-back-link:hover {
+                color: #00a69c;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="appointment-container">
+            <!-- Top Menu Toggle -->
+            <div class="top-menu-container">
+                <div class="underline-toggle">
+                    <button class="active" onclick="toggleTopMenu(this)">
+                        Schedule An Appointment
+                    </button>
+                    <button onclick="toggleTopMenu(this)">
+                        Upload Documents
+                    </button>
+                </div>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="form-filters">
+                <!-- Location Filter -->
+                <div id="locationFilterSection" class="form-line">
+                    <label for="locationContainer" style="display: none"
+                        >Location</label
+                    >
+                    <div id="locationContainer">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Provider Dropdown -->
+                <div id="providerContainer">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+
+                <!-- Appointment Type Radio Buttons -->
+                <div class="appointment-type-section">
+                    <label class="section-label" style="display: none"
+                        >Appointment Type</label
+                    >
+                    <div class="radio-group" id="appointmentTypeButtons">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Week View -->
+            <div class="week-view-container" id="weekViewContainer">
+                <div class="week-header">
+                    <button
+                        class="week-nav-btn"
+                        id="prevWeek"
+                        onclick="navigateWeek(-1)"
+                    >
+                        ‹
+                    </button>
+                    <div class="week-title" id="weekTitle">Loading...</div>
+                    <button
+                        class="week-nav-btn"
+                        id="nextWeek"
+                        onclick="navigateWeek(1)"
+                    >
+                        ›
+                    </button>
+                </div>
+                <div class="week-carousel-wrapper">
+                    <div class="week-carousel-track" id="carouselTrack">
+                        <div class="week-grid" id="prevWeekGrid"></div>
+                        <div class="week-grid" id="currentWeekGrid"></div>
+                        <div class="week-grid" id="nextWeekGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fully Booked Dialog Container -->
+            <div
+                class="booking-card-overlay"
+                id="bookingCardOverlay"
+                onclick="closeFullyBookedDialog()"
+            ></div>
+            <div id="slotsContainer">
+                <!-- Will be populated when showing fully booked dialog -->
+            </div>
+
+            <a
+                href="javascript:void(0)"
+                class="go-back-link"
+                id="goBackLink"
+                onclick="chooseAnotherTime()"
+                style="display: none"
+            >
+                Wrong time? Go back.
+            </a>
+
+            <div class="confirmation" id="confirmation">
+                <div class="confirm-inner">
+                    <h4>
+                        📝 Fill out the intake form to reserve your spot on<br /><span
+                            id="confirmationText"
+                            style="font-weight: normal; color: #267a87"
+                        ></span>
+                    </h4>
+                    <button class="btn-confirm" onclick="confirmAppointment()">
+                        Continue to Form
+                    </button>
+                    <button class="btn-cancel" onclick="cancelSelection()">
+                        Choose Another Time
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // ==========================================
+            // CONFIGURATION
+            // ==========================================
+            const CONFIG = {
+                allow_user_control_time_zone: false,
+                photo_overlap_percentage: 20,
+                photo_blur_shadow: 20,
+                minimum_booking_notice_minutes: 90,
+                days_to_show: 7, // Show 7 days in week view
+            };
+
+            // Provider lookup table
+            const PROVIDERS = {
+                10164716: {
+                    name: "Chad Ruffin, MD",
+                    photo: "thumbnail_ruffin_chad.jpg",
+                    specialty: "ENT/Otolaryngology",
+                    resource: "10191737",
+                    appointment_type: ["ENT New Patient", "ENT Follow Up"],
+                    weekends_available: false,
+                },
+                // 12345678: {
+                //     name: "John Smith, AuD",
+                //     photo: "thumbnail_smith_john.jpg",
+                //     specialty: "Audiology",
+                //     resource: "10191738",
+                //     appointment_type: [
+                //         "Hearing Test",
+                //         "Hearing Aid Evaluation",
+                //         "Cochlear Implant Evaluation",
+                //     ],
+                //     weekends_available: false,
+                // },
+                // 10164715: {
+                //     name: "Quan Valez, MD",
+                //     photo: "thumbnail_smith_john.jpg",
+                //     specialty: "ENT/Otolaryngology",
+                //     resource: "10191736",
+                //     appointment_type: ["ENT New Patient", "ENT Follow Up"],
+                //     weekends_available: true,
+                // },
+                // SMITRUFF: {
+                //     name: "John Smith, AuD - Chad Ruffin, MD",
+                //     photo: [
+                //         "thumbnail_smith_john.jpg",
+                //         "thumbnail_ruffin_chad.jpg",
+                //     ],
+                //     specialty: "Audiology & ENT/Otolaryngology",
+                //     resource: null,
+                //     appointment_type: ["Hearing Test & ENT New Patient"],
+                //     weekends_available: false,
+                // },
+                // 99999999: {
+                //     name: "Alligator, MD",
+                //     photo: "thumbnail_smith_john.jpg",
+                //     specialty: "Audiology",
+                //     resource: "99999999",
+                //     appointment_type: [
+                //         "Hearing Test",
+                //         "Hearing Aid Evaluation",
+                //         "Cochlear Implant Evaluation",
+                //     ],
+                //     weekends_available: false,
+                // },
+                // 88888888: {
+                //     name: "Crocodile, MD",
+                //     photo: "thumbnail_smith_john.jpg",
+                //     specialty: "ENT/Otolaryngology",
+                //     resource: "88888888",
+                //     appointment_type: ["ENT New Patient", "ENT Follow Up"],
+                //     weekends_available: false,
+                // },
+                // SMITRUFX: {
+                //     name: "John Smith, AuD - Chad Ruffin, MD",
+                //     photo: [
+                //         "thumbnail_smith_john.jpg",
+                //         "thumbnail_ruffin_chad.jpg",
+                //     ],
+                //     specialty: "Audiology & ENT/Otolaryngology",
+                //     resource: null,
+                //     appointment_type: ["Hearing Test & ENT New Patient"],
+                //     weekends_available: false,
+                // },
+            };
+
+            // Location lookup table
+            const LOCATIONS = {
+                10266583: {
+                    name: "Hearing Speech & Deaf Center",
+                    address: "1625 19th Ave, Seattle, WA 98122",
+                    city: "Seattle",
+                },
+                // 77777777: {
+                //     name: "Pacific Place",
+                //     address: "West of Capitol Hill Occupied Zone",
+                //     city: "Seattle",
+                // },
+            };
+
+            // Filter which appointment types to show to users
+            const APPOINTMENT_TYPES = [
+                "ENT New Patient",
+                "ENT Follow Up",
+                // "Hearing Test & ENT New Patient",
+                // "Hearing Test",
+                // "Hearing Aid Evaluation",
+                // "Cochlear Implant Evaluation",
+            ];
+
+            let DEFAULT_PROVIDER = "10164716";
+            let DEFAULT_FACILITY = "10266583";
+            let DEFAULT_RESOURCE = null;
+            let DEFAULT_SPECIALTY = "ENT/Otolaryngology";
+            let DEFAULT_APPOINTMENT_TYPE = "ENT New Patient";
+
+            // ==========================================
+            // URL PARAMETER HANDLING
+            // ==========================================
+            // Read URL parameters for auto-selection
+            (function parseURLParameters() {
+                const params = new URLSearchParams(window.location.search);
+
+                // Check for appointment_type parameter
+                const appointmentTypeParam = params.get("appointment_type");
+                if (appointmentTypeParam) {
+                    // Override default if valid appointment type provided
+                    DEFAULT_APPOINTMENT_TYPE = appointmentTypeParam;
+                    console.log(
+                        `🔗 URL parameter detected: appointment_type="${appointmentTypeParam}"`,
+                    );
+                }
+            })();
+
+            // Data variables
+            let allAppointmentData = [];
+            let appointmentData = [];
+            let slotsByDate = {}; // Index slots by date for fast lookup
+            let selectedSlot = null;
+            let currentWeekStart = new Date();
+
+            // ==========================================
+            // HELPER FUNCTIONS
+            // ==========================================
+
+            // Render provider photos
+            function renderProviderPhotos(photos, providerName) {
+                const photoArray = Array.isArray(photos) ? photos : [photos];
+                const containerWidth = 50;
+                const photosHTML = photoArray
+                    .map((photo, index) => {
+                        const marginStyle =
+                            index > 0 ? `margin-left: -15px;` : "";
+                        return `<img src="${photo}" alt="${providerName}" class="provider-photo" style="${marginStyle}">`;
+                    })
+                    .join("");
+                return `<div class="provider-photo-container" style="width: ${containerWidth}px;">${photosHTML}</div>`;
+            }
+
+            // Get first start time from slot
+            function getFirstStartTime(slot) {
+                if (slot.team_appointment && slot.team_appointment_slots) {
+                    return slot.team_appointment_slots[0].start;
+                }
+                return slot.start;
+            }
+
+            // Timezone mappings
+            const timezoneMap = {
+                "Hawaiʻi Time – US & Canada": "Pacific/Honolulu",
+                "Pacific Time – US & Canada": "America/Los_Angeles",
+                "Mountain Time – US & Canada": "America/Denver",
+                "Central Time – US & Canada": "America/Chicago",
+                "Eastern Time – US & Canada": "America/New_York",
+                "Alaska Time – US & Canada": "America/Anchorage",
+                "Atlantic Time – Canada": "America/Halifax",
+                "Newfoundland Time – Canada": "America/St_Johns",
+            };
+
+            function getSelectedTimezone() {
+                return "Pacific Time – US & Canada";
+            }
+
+            function getDateInTimezone(date) {
+                const timezone = timezoneMap["Pacific Time – US & Canada"];
+                try {
+                    const formatter = new Intl.DateTimeFormat("en-CA", {
+                        timeZone: timezone,
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                    });
+                    const parts = formatter.formatToParts(date);
+                    const year = parts.find(
+                        (part) => part.type === "year",
+                    ).value;
+                    const month = parts.find(
+                        (part) => part.type === "month",
+                    ).value;
+                    const day = parts.find((part) => part.type === "day").value;
+                    return `${year}-${month}-${day}`;
+                } catch (e) {
+                    return date.toISOString().split("T")[0];
+                }
+            }
+
+            // Return the ISO string as-is from the API (already in Pacific time with correct offset)
+            function convertToPacificISO(dateString) {
+                // The API already provides ISO strings in Pacific time with the correct offset
+                // (e.g., "2025-10-21T11:30:00-07:00" for PDT or "2025-10-21T11:30:00-08:00" for PST)
+                // No conversion needed - just return the original string
+                return dateString;
+            }
+
+            function formatTime(dateString) {
+                const date = new Date(dateString);
+                const timezone = timezoneMap["Pacific Time – US & Canada"];
+                return date.toLocaleTimeString("en-US", {
+                    timeZone: timezone,
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true,
+                });
+            }
+
+            // Format team appointment times (multiple start times on separate lines)
+            function formatTeamAppointmentTime(startString) {
+                // Split by comma to get multiple start times
+                const startTimes = startString.split(",").map((s) => s.trim());
+
+                // Format each time and join with line breaks
+                return startTimes.map((time) => formatTime(time)).join("<br>");
+            }
+
+            // Format slot time - handles both regular and team appointments
+            function formatSlotTime(slot) {
+                if (slot.team_appointment) {
+                    return formatTeamAppointmentTime(slot.start);
+                } else {
+                    return formatTime(slot.start);
+                }
+            }
+
+            function formatDate(dateString) {
+                const date = new Date(dateString);
+                const timezone = timezoneMap["Pacific Time – US & Canada"];
+                return date.toLocaleDateString("en-US", {
+                    timeZone: timezone,
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                });
+            }
+
+            // Get timezone abbreviation (PST/PDT) from an ISO date string
+            function getTimezoneAbbreviation(dateString) {
+                // The API provides ISO strings with offset like "2025-10-21T11:30:00-07:00" (PDT) or "2025-10-21T11:30:00-08:00" (PST)
+                if (dateString.includes("-07:00")) {
+                    return "PDT"; // Pacific Daylight Time (UTC-7)
+                } else if (dateString.includes("-08:00")) {
+                    return "PST"; // Pacific Standard Time (UTC-8)
+                }
+                // Default to PST if we can't determine
+                return "PST";
+            }
+
+            // ==========================================
+            // LOCATION FUNCTIONS
+            // ==========================================
+
+            function initLocationDropdown() {
+                const container = document.getElementById("locationContainer");
+                const locationIds = Object.keys(LOCATIONS);
+                const locationCount = locationIds.length;
+
+                // Single location - Static summary card
+                if (locationCount === 1) {
+                    const locationId = locationIds[0];
+                    const location = LOCATIONS[locationId];
+                    DEFAULT_FACILITY = locationId;
+
+                    container.innerHTML = `
+                        <div class="location-static-card">
+                            <div class="location-header">
+                                <div class="location-pin-icon">📍</div>
+                                <div class="location-info">
+                                    <h3>${location.name}</h3>
+                                    <div class="location-address">${location.address}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                // 2-3 locations - Radio cards
+                else if (locationCount >= 2 && locationCount <= 3) {
+                    const cardsHTML = locationIds
+                        .map((locationId) => {
+                            const location = LOCATIONS[locationId];
+                            const isSelected =
+                                locationId === DEFAULT_FACILITY
+                                    ? "selected"
+                                    : "";
+                            return `
+                            <div class="location-radio-card ${isSelected}" data-location-id="${locationId}" onclick="selectLocation('${locationId}')">
+                                <div class="location-pin-icon">📍</div>
+                                <div class="location-card-info">
+                                    <h4>${location.name}</h4>
+                                    <p>${location.address}</p>
+                                </div>
+                                <div class="location-radio-button"></div>
+                            </div>
+                        `;
+                        })
+                        .join("");
+
+                    container.innerHTML = cardsHTML;
+                }
+                // 4-6 locations - Grid
+                else if (locationCount >= 4 && locationCount <= 6) {
+                    const gridHTML = locationIds
+                        .map((locationId) => {
+                            const location = LOCATIONS[locationId];
+                            const isSelected =
+                                locationId === DEFAULT_FACILITY
+                                    ? "selected"
+                                    : "";
+                            return `
+                            <div class="location-grid-item ${isSelected}" data-location-id="${locationId}" onclick="selectLocation('${locationId}')">
+                                <div class="location-pin-icon">📍</div>
+                                <div class="location-grid-name">${location.name}</div>
+                                <div class="location-grid-city">${location.city}</div>
+                            </div>
+                        `;
+                        })
+                        .join("");
+
+                    container.innerHTML = `<div class="location-grid">${gridHTML}</div>`;
+                }
+            }
+
+            function selectLocation(locationId) {
+                DEFAULT_FACILITY = locationId;
+                const location = LOCATIONS[locationId];
+
+                // Update selected state for cards/grid items
+                const allCards = document.querySelectorAll(
+                    ".location-radio-card, .location-grid-item",
+                );
+                allCards.forEach((card) => {
+                    if (card.dataset.locationId === locationId) {
+                        card.classList.add("selected");
+                    } else {
+                        card.classList.remove("selected");
+                    }
+                });
+
+                // Clear selected slot
+                selectedSlot = null;
+
+                // Apply facility filter
+                applyFacilityFilter(locationId);
+                console.log("📍 Location changed to:", location.name);
+            }
+
+            // ==========================================
+            // APPOINTMENT TYPE FUNCTIONS
+            // ==========================================
+
+            function initAppointmentTypeRadios() {
+                // Get all unique appointment types from the appointment data
+                const appointmentTypes = new Set();
+                appointmentData.forEach((slot) => {
+                    if (slot.appointment_type) {
+                        appointmentTypes.add(slot.appointment_type);
+                    }
+                });
+
+                // Filter to only show appointment types in APPOINTMENT_TYPES array
+                // Uses the order defined in APPOINTMENT_TYPES config
+                const appointmentTypesArray = APPOINTMENT_TYPES.filter((type) => 
+                    appointmentTypes.has(type)
+                );
+                const container = document.getElementById(
+                    "appointmentTypeButtons",
+                );
+                const appointmentTypeSection = document.querySelector(
+                    ".appointment-type-section",
+                );
+
+                // Clear existing buttons
+                container.innerHTML = "";
+
+                // Hide the entire section if there's only one appointment type
+                if (appointmentTypesArray.length === 1) {
+                    appointmentTypeSection.style.display = "none";
+                    DEFAULT_APPOINTMENT_TYPE = appointmentTypesArray[0];
+                } else {
+                    appointmentTypeSection.style.display = "block";
+                }
+
+                // Set default to first appointment type if current default is not in the list
+                if (!appointmentTypesArray.includes(DEFAULT_APPOINTMENT_TYPE)) {
+                    DEFAULT_APPOINTMENT_TYPE = appointmentTypesArray[0];
+                }
+
+                // Generate radio buttons for each appointment type
+                appointmentTypesArray.forEach((type, index) => {
+                    const radioOption = document.createElement("div");
+                    radioOption.className = "radio-option";
+
+                    const radioId = `appointmentType${index}`;
+                    const isChecked = type === DEFAULT_APPOINTMENT_TYPE;
+
+                    radioOption.innerHTML = `
+                    <input
+                        type="radio"
+                        id="${radioId}"
+                        name="appointmentType"
+                        value="${type}"
+                        ${isChecked ? "checked" : ""}
+                    />
+                    <label for="${radioId}">${type}</label>
+                `;
+
+                    container.appendChild(radioOption);
+
+                    // Add event listener
+                    const radioInput = radioOption.querySelector(
+                        'input[type="radio"]',
+                    );
+                    radioInput.addEventListener("change", function () {
+                        // Get current provider list before changing appointment type
+                        const currentProviderIds = new Set();
+                        appointmentData.forEach((slot) => {
+                            if (
+                                slot.appointment_type ===
+                                DEFAULT_APPOINTMENT_TYPE
+                            ) {
+                                currentProviderIds.add(slot.provider_id);
+                            }
+                        });
+
+                        // Save current provider selection
+                        const previousProvider = DEFAULT_PROVIDER;
+
+                        // Update selected appointment type
+                        DEFAULT_APPOINTMENT_TYPE = this.value;
+
+                        // Get new provider list after changing appointment type
+                        const newProviderIds = new Set();
+                        appointmentData.forEach((slot) => {
+                            if (
+                                slot.appointment_type ===
+                                DEFAULT_APPOINTMENT_TYPE
+                            ) {
+                                newProviderIds.add(slot.provider_id);
+                            }
+                        });
+
+                        // Check if provider lists are identical
+                        const providersUnchanged =
+                            currentProviderIds.size === newProviderIds.size &&
+                            [...currentProviderIds].every((id) =>
+                                newProviderIds.has(id),
+                            );
+
+                        // If providers unchanged, restore previous selection
+                        if (
+                            providersUnchanged &&
+                            newProviderIds.has(previousProvider)
+                        ) {
+                            DEFAULT_PROVIDER = previousProvider;
+                        }
+
+                        // Clear selected slot
+                        selectedSlot = null;
+
+                        // Re-render provider dropdown filtered by this appointment type
+                        initProviderDropdown();
+
+                        // Re-render week view with new filtered data
+                        renderWeekView();
+
+                        console.log(
+                            "Appointment type changed to:",
+                            DEFAULT_APPOINTMENT_TYPE,
+                            "| Provider preserved:",
+                            providersUnchanged,
+                        );
+                    });
+                });
+            }
+
+            // ==========================================
+            // PROVIDER FUNCTIONS
+            // ==========================================
+
+            function renderProviderPhotoForLayout(
+                photos,
+                name,
+                containerClass = "provider-photo-thumbnail",
+            ) {
+                // Handle both single photo (string) and multiple photos (array)
+                const photoArray = Array.isArray(photos)
+                    ? photos
+                    : photos && photos !== ""
+                      ? [photos]
+                      : [];
+
+                if (photoArray.length === 0) {
+                    // No photos - show initials placeholder
+                    const initials = getInitials(name);
+                    return `<div class="${containerClass.replace("thumbnail", "placeholder")}">${initials}</div>`;
+                } else if (photoArray.length === 1) {
+                    // Single photo - simple display
+                    return `<img src="${photoArray[0]}" alt="${name}" class="${containerClass}">`;
+                } else {
+                    // Multiple photos - overlapping display
+                    const overlapPercent = CONFIG.photo_overlap_percentage;
+                    const blurPx = CONFIG.photo_blur_shadow;
+                    const photoWidth = containerClass.includes("thumbnail")
+                        ? 50
+                        : 60; // Match CSS sizes
+                    const overlapMargin = -(
+                        (photoWidth * overlapPercent) /
+                        100
+                    );
+
+                    const photosHTML = photoArray
+                        .map((photo, index) => {
+                            const marginStyle =
+                                index > 0
+                                    ? `margin-left: ${overlapMargin}px;`
+                                    : "";
+                            const blurStyle =
+                                index > 0
+                                    ? `filter: drop-shadow(-2px 0 ${blurPx}px rgba(0,0,0,0.2));`
+                                    : "";
+                            return `<img src="${photo}" alt="${name}" class="${containerClass}" style="${marginStyle} ${blurStyle} position: relative; z-index: ${10 - index};">`;
+                        })
+                        .join("");
+
+                    return `<div style="display: flex; align-items: center;">${photosHTML}</div>`;
+                }
+            }
+
+            function initProviderDropdown() {
+                const container = document.getElementById("providerContainer");
+
+                // Filter providers based on selected appointment type
+                // Get unique provider IDs that offer the selected appointment type
+                const providerIdsForType = new Set();
+                appointmentData.forEach((slot) => {
+                    if (slot.appointment_type === DEFAULT_APPOINTMENT_TYPE) {
+                        providerIdsForType.add(slot.provider_id);
+                    }
+                });
+
+                const providerIds = Array.from(providerIdsForType).filter(
+                    (id) => PROVIDERS[id],
+                );
+                const numProviders = providerIds.length;
+
+                container.innerHTML = "";
+
+                // If the current provider doesn't offer this appointment type, select the first one that does
+                // Use loose equality to handle string/number type mismatches
+                const currentProviderInList = providerIds.some(
+                    (id) => id == DEFAULT_PROVIDER,
+                );
+                if (!currentProviderInList && providerIds.length > 0) {
+                    DEFAULT_PROVIDER = providerIds[0];
+                    const provider = PROVIDERS[DEFAULT_PROVIDER];
+                    DEFAULT_RESOURCE = provider.resource || null;
+                    DEFAULT_SPECIALTY = provider.specialty || null;
+                }
+
+                if (numProviders === 0) {
+                    container.innerHTML =
+                        '<div style="padding: 12px; color: #666; font-size: 14px;">No providers available for this appointment type.</div>';
+                    return;
+                }
+
+                if (numProviders === 1) {
+                    // Single provider - Static summary card
+                    const providerId = providerIds[0];
+                    const provider = PROVIDERS[providerId];
+
+                    // Auto-select the single provider if not already selected
+                    if (DEFAULT_PROVIDER !== providerId) {
+                        DEFAULT_PROVIDER = providerId;
+                        DEFAULT_RESOURCE = provider.resource || null;
+                        DEFAULT_SPECIALTY = provider.specialty || null;
+                    }
+
+                    container.innerHTML = `
+                    <div class="provider-static-summary">
+                        <div class="provider-header">
+                            ${renderProviderPhotoForLayout(provider.photo, provider.name, "provider-photo-thumbnail")}
+                            <div class="provider-info-text">
+                                <h3>${provider.name}</h3>
+                                <div class="provider-specialty-text">${provider.specialty || ""}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                } else if (numProviders >= 2 && numProviders <= 3) {
+                    // 2-3 providers - Radio cards
+                    const cardsHTML = providerIds
+                        .map((providerId) => {
+                            const provider = PROVIDERS[providerId];
+                            // Use loose equality to handle string/number type mismatches
+                            const isSelected =
+                                providerId == DEFAULT_PROVIDER
+                                    ? "selected"
+                                    : "";
+                            return `
+                            <div class="provider-radio-card ${isSelected}" data-provider-id="${providerId}" onclick="selectProvider('${providerId}')">
+                                ${renderProviderPhotoForLayout(provider.photo, provider.name, "provider-photo-thumbnail")}
+                                <div class="provider-card-info">
+                                    <h4>${provider.name}</h4>
+                                    <div class="provider-card-specialty">${provider.specialty || ""}</div>
+                                </div>
+                                <div class="provider-radio-button"></div>
+                            </div>
+                        `;
+                        })
+                        .join("");
+
+                    container.innerHTML = `<div class="provider-radio-cards">${cardsHTML}</div>`;
+                } else if (numProviders >= 4 && numProviders <= 6) {
+                    // 4-6 providers - Grid
+                    const gridHTML = providerIds
+                        .map((providerId) => {
+                            const provider = PROVIDERS[providerId];
+                            // Use loose equality to handle string/number type mismatches
+                            const isSelected =
+                                providerId == DEFAULT_PROVIDER
+                                    ? "selected"
+                                    : "";
+                            return `
+                            <div class="provider-grid-item ${isSelected}" data-provider-id="${providerId}" onclick="selectProvider('${providerId}')">
+                                ${renderProviderPhotoForLayout(provider.photo, provider.name, "provider-photo-thumbnail")}
+                                <div class="provider-grid-name">${provider.name}</div>
+                                <div class="provider-grid-specialty">${provider.specialty || ""}</div>
+                            </div>
+                        `;
+                        })
+                        .join("");
+
+                    container.innerHTML = `<div class="provider-grid">${gridHTML}</div>`;
+                }
+            }
+
+            // Select a provider
+            function selectProvider(providerId) {
+                DEFAULT_PROVIDER = providerId;
+                const provider = PROVIDERS[providerId];
+
+                // Update resource - set to provider's resource or null if not specified
+                DEFAULT_RESOURCE = provider.resource || null;
+
+                // Update specialty - set to provider's specialty or null if not specified
+                DEFAULT_SPECIALTY = provider.specialty || null;
+
+                // Update selected state for cards/grid items
+                const allCards = document.querySelectorAll(
+                    ".provider-radio-card, .provider-grid-item",
+                );
+                allCards.forEach((card) => {
+                    if (card.dataset.providerId === providerId) {
+                        card.classList.add("selected");
+                    } else {
+                        card.classList.remove("selected");
+                    }
+                });
+
+                // Clear selected date and slots
+                selectedDate = null;
+                selectedSlot = null;
+
+                // Re-render week view with new provider filter
+                renderWeekView();
+
+                console.log(
+                    "Provider changed to:",
+                    provider.name,
+                    "Resource:",
+                    DEFAULT_RESOURCE,
+                );
+            }
+
+            // ==========================================
+            // WEEK VIEW FUNCTIONS
+            // ==========================================
+
+            // Calculate how many days can fit on screen
+            function getVisibleDaysCount() {
+                const carouselWrapper = document.querySelector(
+                    ".week-carousel-wrapper",
+                );
+                if (!carouselWrapper) return 7; // Default fallback
+
+                const containerWidth = carouselWrapper.offsetWidth;
+                // Approximate day column width for mobile: ~110px column + 10px gap
+                const dayColumnWidth = 120;
+                const visibleDays = Math.floor(containerWidth / dayColumnWidth);
+
+                // Ensure at least 1 day, max 7 days
+                return Math.max(1, Math.min(7, visibleDays));
+            }
+
+            // Get exact number of columns visible based on CSS breakpoint
+            function getVisibleColumnsCount() {
+                // Match the CSS media query breakpoint
+                if (window.innerWidth < 768) {
+                    return 3; // Mobile: 3 columns
+                } else {
+                    return 6; // Desktop: 6 columns
+                }
+            }
+
+            function getWeekDays(startDate) {
+                const days = [];
+                const visibleCount = getVisibleColumnsCount();
+
+                // Check if current provider has weekends_available
+                const currentProvider = PROVIDERS[DEFAULT_PROVIDER];
+                const showWeekends = currentProvider
+                    ? currentProvider.weekends_available
+                    : true;
+
+                let daysAdded = 0;
+                let dayOffset = 0;
+
+                // Keep adding days until we have enough visible days
+                while (daysAdded < visibleCount) {
+                    const date = new Date(startDate);
+                    date.setDate(date.getDate() + dayOffset);
+
+                    const dayOfWeek = date.getDay(); // 0=Sunday, 6=Saturday
+                    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+                    // Only add the day if weekends are allowed OR it's not a weekend
+                    if (showWeekends || !isWeekend) {
+                        days.push(date);
+                        daysAdded++;
+                    }
+
+                    dayOffset++;
+
+                    // Safety limit to prevent infinite loop
+                    if (dayOffset > 30) break;
+                }
+
+                return days;
+            }
+
+            // Generate HTML for a single week's columns
+            function generateWeekHTML(startDate) {
+                const weekDays = getWeekDays(new Date(startDate));
+                const today = getDateInTimezone(new Date());
+
+                return weekDays
+                    .map((date, dayIndex) => {
+                        const dateStr = getDateInTimezone(date);
+                        const isToday = dateStr === today;
+                        const dayName = date
+                            .toLocaleDateString("en-US", {
+                                weekday: "short",
+                            })
+                            .replace(".", "");
+                        const monthAbbr = date
+                            .toLocaleDateString("en-US", {
+                                month: "short",
+                            })
+                            .replace(".", "");
+                        const dayNum = date.getDate();
+
+                        // Get slots for this day
+                        const daySlots = getSlotsForDate(dateStr);
+
+                        let slotsHTML;
+                        if (daySlots.length === 0) {
+                            const formattedDate = formatDate(
+                                dateStr + "T00:00:00",
+                            );
+                            slotsHTML = `<div class="no-slots-message">Fully Booked<br> Serious Issue?<br><a href="javascript:void(0)" onclick="showFullyBookedDialog('${formattedDate}')" style="color: #267a87; text-decoration: underline;">Click Here</a></div>`;
+                        } else {
+                            // Sort all slots by time (earliest to latest)
+                            const sortedSlots = daySlots.sort((a, b) => {
+                                const timeA = new Date(getFirstStartTime(a));
+                                const timeB = new Date(getFirstStartTime(b));
+                                return timeA - timeB;
+                            });
+
+                            // Check if we need to show "More" button
+                            const shouldCollapse = sortedSlots.length > 5;
+
+                            if (shouldCollapse) {
+                                // Calculate which indices should be visible (distributed)
+                                const totalSlots = sortedSlots.length;
+                                const step = totalSlots / 5;
+                                const visibleIndices = new Set();
+
+                                for (let i = 0; i < 5; i++) {
+                                    const index = Math.floor(i * step);
+                                    visibleIndices.add(index);
+                                }
+
+                                const uniqueId = `day-${startDate.getTime()}-${dayIndex}`;
+
+                                // Iterate through ALL slots in chronological order
+                                // Mark some as visible, others as hidden
+                                slotsHTML = sortedSlots
+                                    .map((slot, index) => {
+                                        const time = formatTime(
+                                            getFirstStartTime(slot),
+                                        );
+                                        const startTime =
+                                            getFirstStartTime(slot);
+                                        const isVisible =
+                                            visibleIndices.has(index);
+                                        const className = isVisible
+                                            ? "visible-slot"
+                                            : "hidden-slot";
+                                        const style = isVisible
+                                            ? ""
+                                            : ' style="display: none;"';
+
+                                        return `
+                                        <button class="time-slot-btn ${className}" data-day="${uniqueId}" data-start-time="${startTime}"${style} onclick='selectTimeSlot(${JSON.stringify(slot).replace(/'/g, "&#39;")})'>
+                                            ${time}
+                                        </button>
+                                    `;
+                                    })
+                                    .join("");
+
+                                slotsHTML += `
+                                    <button class="time-slot-btn more-btn" data-day="${uniqueId}" onclick="toggleMoreSlots('${uniqueId}', this, event); return false;">
+                                        More
+                                    </button>
+                                `;
+                            } else {
+                                // Show all slots normally (already sorted)
+                                slotsHTML = sortedSlots
+                                    .map((slot) => {
+                                        const time = formatTime(
+                                            getFirstStartTime(slot),
+                                        );
+                                        return `
+                                        <button class="time-slot-btn" onclick='selectTimeSlot(${JSON.stringify(slot).replace(/'/g, "&#39;")})'>
+                                            ${time}
+                                        </button>
+                                    `;
+                                    })
+                                    .join("");
+                            }
+                        }
+
+                        return `
+                        <div class="day-column">
+                            <div class="day-header ${isToday ? "today" : ""}">
+                                <div class="day-name">${dayName}</div>
+                                <div class="day-date">${monthAbbr} ${dayNum}</div>
+                            </div>
+                            <div class="time-slots-column">
+                                ${slotsHTML}
+                            </div>
+                        </div>
+                    `;
+                    })
+                    .join("");
+            }
+
+            // ==========================================
+            // TOP MENU TOGGLE
+            // ==========================================
+            function toggleTopMenu(button) {
+                const parent = button.parentElement;
+                const buttons = parent.querySelectorAll("button");
+                buttons.forEach((btn) => btn.classList.remove("active"));
+                button.classList.add("active");
+
+                const selected = button.textContent.trim();
+                console.log("Top menu selected:", selected);
+
+                if (selected === "Upload Documents") {
+                    // Hide all the calendar, filters, and time slots (same as selecting a time slot)
+                    const datePickerH5 =
+                        document.querySelector(".date-picker h5");
+                    const weekViewContainer = document.querySelector(
+                        ".week-view-container",
+                    );
+                    const calendarSection =
+                        document.querySelector(".calendar-section");
+                    const timeSlotsSection =
+                        document.querySelector(".time-slots");
+                    const timezoneSection =
+                        document.querySelector(".timezone-section");
+                    const locationFilterSection = document.getElementById(
+                        "locationFilterSection",
+                    );
+                    const providerContainer =
+                        document.getElementById("providerContainer");
+                    const appointmentTypeSection = document.querySelector(
+                        ".appointment-type-section",
+                    );
+
+                    if (datePickerH5) datePickerH5.style.display = "none";
+                    if (weekViewContainer)
+                        weekViewContainer.style.display = "none";
+                    if (calendarSection) calendarSection.style.display = "none";
+                    if (timeSlotsSection)
+                        timeSlotsSection.style.display = "none";
+                    if (timezoneSection) timezoneSection.style.display = "none";
+                    if (locationFilterSection)
+                        locationFilterSection.style.display = "none";
+                    if (providerContainer)
+                        providerContainer.style.display = "none";
+                    if (appointmentTypeSection)
+                        appointmentTypeSection.style.display = "none";
+
+                    // Send message to parent with file_upload_bool = true (NO confirmation shown)
+                    setTimeout(() => {
+                        const message = {
+                            type: "continueToForm",
+                            file_upload_bool: true,
+                        };
+                        console.log(
+                            "📤 Sending Upload Documents message to parent:",
+                            message,
+                        );
+                        if (window.parent !== window) {
+                            window.parent.postMessage(message, "*");
+                        }
+                    }, 100);
+                } else if (selected === "Schedule An Appointment") {
+                    // Show all the calendar, filters, and time slots (return to default view)
+                    const datePickerH5 =
+                        document.querySelector(".date-picker h5");
+                    const weekViewContainer = document.querySelector(
+                        ".week-view-container",
+                    );
+                    const calendarSection =
+                        document.querySelector(".calendar-section");
+                    const timeSlotsSection =
+                        document.querySelector(".time-slots");
+                    const timezoneSection =
+                        document.querySelector(".timezone-section");
+                    const locationFilterSection = document.getElementById(
+                        "locationFilterSection",
+                    );
+                    const providerContainer =
+                        document.getElementById("providerContainer");
+                    const appointmentTypeSection = document.querySelector(
+                        ".appointment-type-section",
+                    );
+
+                    if (datePickerH5) datePickerH5.style.display = "block";
+                    if (weekViewContainer)
+                        weekViewContainer.style.display = "block";
+                    if (calendarSection)
+                        calendarSection.style.display = "block";
+                    if (timeSlotsSection)
+                        timeSlotsSection.style.display = "block";
+                    if (timezoneSection)
+                        timezoneSection.style.display = "block";
+                    if (locationFilterSection)
+                        locationFilterSection.style.display = "block";
+                    if (providerContainer)
+                        providerContainer.style.display = "block";
+                    if (appointmentTypeSection)
+                        appointmentTypeSection.style.display = "block";
+
+                    // Send message to parent to clear selection and scroll to top
+                    const message = {
+                        type: "chooseAnotherTime",
+                        scrollNeeded: 0,
+                    };
+                    console.log("🔄 Returning to appointment picker:", message);
+                    if (window.parent !== window) {
+                        window.parent.postMessage(message, "*");
+                    }
+
+                    // Ensure parent iframe is resized after layout updates so the picker is visible
+                    // Delay slightly to allow DOM changes to take effect before measuring height
+                    setTimeout(() => {
+                        try {
+                            if (typeof postHeight === "function") {
+                                postHeight();
+                                console.log(
+                                    "📏 Sent updated picker height to parent",
+                                );
+                            }
+                        } catch (err) {
+                            console.warn("Failed to post height:", err);
+                        }
+                    }, 100);
+                }
+            }
+
+            // ==========================================
+            // MORE SLOTS TOGGLE
+            // ==========================================
+            // Global state to track which days are expanded
+            let expandedDays = {};
+
+            function toggleMoreSlots(dayId, button, event) {
+                // Stop event propagation to prevent touch handlers from interfering
+                if (event) {
+                    event.stopPropagation();
+                    event.preventDefault();
+                }
+
+                const container = button.parentElement;
+
+                // Temporarily suppress hover states on all slots in this column
+                const column = button.closest(".time-slots-column");
+                if (column) {
+                    column.classList.add("suppress-hover");
+                    setTimeout(() => {
+                        column.classList.remove("suppress-hover");
+                    }, 300);
+                }
+
+                // Expand: show all hidden slots
+                const hiddenSlots = container.querySelectorAll(
+                    `.hidden-slot[data-day="${dayId}"]`,
+                );
+                hiddenSlots.forEach((slot) => {
+                    slot.style.display = "block";
+                    slot.classList.remove("hidden-slot");
+                    slot.classList.add("expanded-slot");
+                });
+
+                // Hide the More button immediately
+                button.style.display = "none";
+
+                // Remove focus from any active element
+                if (document.activeElement) {
+                    document.activeElement.blur();
+                }
+
+                // Track expanded state
+                expandedDays[dayId] = true;
+
+                console.log(
+                    `🔼 Expanded slots for day ${dayId} (${hiddenSlots.length} slots)`,
+                );
+            }
+
+            // Restore expanded state after re-render
+            function restoreExpandedState() {
+                Object.keys(expandedDays).forEach((dayId) => {
+                    if (expandedDays[dayId]) {
+                        // Find all hidden slots for this day
+                        const hiddenSlots = document.querySelectorAll(
+                            `.hidden-slot[data-day="${dayId}"]`,
+                        );
+
+                        // Show them and mark as expanded
+                        hiddenSlots.forEach((slot) => {
+                            slot.style.display = "block";
+                            slot.classList.remove("hidden-slot");
+                            slot.classList.add("expanded-slot");
+                        });
+
+                        // Hide the More button
+                        const moreBtn = document.querySelector(
+                            `.more-btn[data-day="${dayId}"]`,
+                        );
+                        if (moreBtn) {
+                            moreBtn.style.display = "none";
+                        }
+                    }
+                });
+            }
+
+            function renderWeekView() {
+                // Build fast lookup index before rendering
+                buildSlotIndex();
+
+                const prevWeekGrid = document.getElementById("prevWeekGrid");
+                const currentWeekGrid =
+                    document.getElementById("currentWeekGrid");
+                const nextWeekGrid = document.getElementById("nextWeekGrid");
+                const weekTitle = document.getElementById("weekTitle");
+                const carouselTrack = document.getElementById("carouselTrack");
+
+                // Calculate dates for prev, current, next weeks
+                const visibleDays = getVisibleDaysCount();
+
+                const prevWeekStart = new Date(currentWeekStart);
+                prevWeekStart.setDate(prevWeekStart.getDate() - visibleDays);
+
+                const nextWeekStart = new Date(currentWeekStart);
+                nextWeekStart.setDate(nextWeekStart.getDate() + visibleDays);
+
+                // Render all three weeks
+                prevWeekGrid.innerHTML = generateWeekHTML(prevWeekStart);
+                currentWeekGrid.innerHTML = generateWeekHTML(currentWeekStart);
+                nextWeekGrid.innerHTML = generateWeekHTML(nextWeekStart);
+
+                // Restore any expanded states
+                restoreExpandedState();
+
+                // Center the carousel on the current week
+                carouselTrack.style.transform = "translateX(-33.333%)";
+
+                // Update week title with date range
+                updateWeekTitle();
+            }
+
+            function updateWeekTitle() {
+                const weekTitle = document.getElementById("weekTitle");
+                if (!weekTitle) return;
+
+                // Clear the title
+                weekTitle.innerHTML = "";
+
+                // Add timezone warning if needed
+                checkTimezone();
+            }
+
+            // Build fast lookup index of slots by date
+            function buildSlotIndex() {
+                slotsByDate = {};
+                const now = new Date();
+                const minBookingTime = new Date(
+                    now.getTime() +
+                        CONFIG.minimum_booking_notice_minutes * 60 * 1000,
+                );
+
+                appointmentData.forEach((slot) => {
+                    // Only index slots matching current filters
+                    if (slot.appointment_type !== DEFAULT_APPOINTMENT_TYPE)
+                        return;
+                    if (slot.provider_id != DEFAULT_PROVIDER) return;
+
+                    const startTime = getFirstStartTime(slot);
+                    const slotStartTime = new Date(startTime);
+                    if (slotStartTime < minBookingTime) return;
+
+                    const slotDate = getDateInTimezone(new Date(startTime));
+                    if (!slotsByDate[slotDate]) {
+                        slotsByDate[slotDate] = [];
+                    }
+                    slotsByDate[slotDate].push(slot);
+                });
+            }
+
+            function getSlotsForDate(dateStr) {
+                return slotsByDate[dateStr] || [];
+            }
+
+            function navigateWeek(direction) {
+                const carouselTrack = document.getElementById("carouselTrack");
+                if (!carouselTrack) return;
+
+                if (direction === -1) {
+                    // Get current visible days to find how far back we need to go
+                    const currentDays = getWeekDays(new Date(currentWeekStart));
+                    if (currentDays.length === 0) return;
+
+                    const firstVisibleDay = currentDays[0];
+
+                    // Calculate the new start date that will end just before the current first visible day
+                    // We need to work backwards to find visibleColumns number of visible days
+                    const visibleColumns = getVisibleColumnsCount();
+                    const currentProvider = PROVIDERS[DEFAULT_PROVIDER];
+                    const showWeekends = currentProvider
+                        ? currentProvider.weekends_available
+                        : true;
+
+                    let newStart = new Date(firstVisibleDay);
+                    let daysFound = 0;
+                    let dayOffset = -1;
+
+                    // Work backwards to find the start date
+                    while (daysFound < visibleColumns && dayOffset > -60) {
+                        const testDate = new Date(firstVisibleDay);
+                        testDate.setDate(testDate.getDate() + dayOffset);
+
+                        const dayOfWeek = testDate.getDay();
+                        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+                        if (showWeekends || !isWeekend) {
+                            newStart = new Date(testDate);
+                            daysFound++;
+                        }
+                        dayOffset--;
+                    }
+
+                    // Check if new start would be before today
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    newStart.setHours(0, 0, 0, 0);
+
+                    if (newStart < today) {
+                        console.log("❌ Cannot navigate to dates before today");
+                        return;
+                    }
+
+                    // Navigate to previous week - slide right
+                    carouselTrack.style.transition =
+                        "transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+                    carouselTrack.style.transform = "translateX(0%)";
+
+                    // Wait for animation to complete, then update data and reset position
+                    setTimeout(() => {
+                        currentWeekStart = newStart;
+
+                        // Calculate prev and next grid start dates
+                        // For prev: get the days that would be shown, find first day, work backwards
+                        const currentDays = getWeekDays(
+                            new Date(currentWeekStart),
+                        );
+                        const firstCurrentDay = currentDays[0];
+                        const lastCurrentDay =
+                            currentDays[currentDays.length - 1];
+
+                        const visibleColumns = getVisibleColumnsCount();
+                        const currentProvider = PROVIDERS[DEFAULT_PROVIDER];
+                        const showWeekends = currentProvider
+                            ? currentProvider.weekends_available
+                            : true;
+
+                        // Calculate prevWeekStart
+                        let prevWeekStart = new Date(firstCurrentDay);
+                        let daysFound = 0;
+                        let dayOffset = -1;
+                        while (daysFound < visibleColumns && dayOffset > -60) {
+                            const testDate = new Date(firstCurrentDay);
+                            testDate.setDate(testDate.getDate() + dayOffset);
+                            const dayOfWeek = testDate.getDay();
+                            const isWeekend =
+                                dayOfWeek === 0 || dayOfWeek === 6;
+                            if (showWeekends || !isWeekend) {
+                                prevWeekStart = new Date(testDate);
+                                daysFound++;
+                            }
+                            dayOffset--;
+                        }
+
+                        // Calculate nextWeekStart (day after last visible day)
+                        const nextWeekStart = new Date(lastCurrentDay);
+                        nextWeekStart.setDate(nextWeekStart.getDate() + 1);
+
+                        // Re-render all three weeks with new data
+                        const prevWeekGrid =
+                            document.getElementById("prevWeekGrid");
+                        const currentWeekGrid =
+                            document.getElementById("currentWeekGrid");
+                        const nextWeekGrid =
+                            document.getElementById("nextWeekGrid");
+
+                        prevWeekGrid.innerHTML =
+                            generateWeekHTML(prevWeekStart);
+                        currentWeekGrid.innerHTML =
+                            generateWeekHTML(currentWeekStart);
+                        nextWeekGrid.innerHTML =
+                            generateWeekHTML(nextWeekStart);
+
+                        // Reset position instantly (no animation)
+                        carouselTrack.style.transition = "none";
+                        carouselTrack.style.transform = "translateX(-33.333%)";
+
+                        // Update week title
+                        updateWeekTitle();
+                    }, 300);
+                } else if (direction === 1) {
+                    // Get current visible days to find the last day
+                    const currentDays = getWeekDays(new Date(currentWeekStart));
+                    if (currentDays.length === 0) return;
+
+                    const lastVisibleDay = currentDays[currentDays.length - 1];
+
+                    // New start is the day after the last visible day
+                    const newStart = new Date(lastVisibleDay);
+                    newStart.setDate(newStart.getDate() + 1);
+
+                    // Navigate to next week - slide left
+                    carouselTrack.style.transition =
+                        "transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+                    carouselTrack.style.transform = "translateX(-66.666%)";
+
+                    // Wait for animation to complete, then update data and reset position
+                    setTimeout(() => {
+                        currentWeekStart = newStart;
+
+                        // Calculate prev and next grid start dates
+                        const currentDays = getWeekDays(
+                            new Date(currentWeekStart),
+                        );
+                        const firstCurrentDay = currentDays[0];
+                        const lastCurrentDay =
+                            currentDays[currentDays.length - 1];
+
+                        const visibleColumns = getVisibleColumnsCount();
+                        const currentProvider = PROVIDERS[DEFAULT_PROVIDER];
+                        const showWeekends = currentProvider
+                            ? currentProvider.weekends_available
+                            : true;
+
+                        // Calculate prevWeekStart
+                        let prevWeekStart = new Date(firstCurrentDay);
+                        let daysFound = 0;
+                        let dayOffset = -1;
+                        while (daysFound < visibleColumns && dayOffset > -60) {
+                            const testDate = new Date(firstCurrentDay);
+                            testDate.setDate(testDate.getDate() + dayOffset);
+                            const dayOfWeek = testDate.getDay();
+                            const isWeekend =
+                                dayOfWeek === 0 || dayOfWeek === 6;
+                            if (showWeekends || !isWeekend) {
+                                prevWeekStart = new Date(testDate);
+                                daysFound++;
+                            }
+                            dayOffset--;
+                        }
+
+                        // Calculate nextWeekStart (day after last visible day)
+                        const nextWeekStart = new Date(lastCurrentDay);
+                        nextWeekStart.setDate(nextWeekStart.getDate() + 1);
+
+                        // Re-render all three weeks with new data
+                        const prevWeekGrid =
+                            document.getElementById("prevWeekGrid");
+                        const currentWeekGrid =
+                            document.getElementById("currentWeekGrid");
+                        const nextWeekGrid =
+                            document.getElementById("nextWeekGrid");
+
+                        prevWeekGrid.innerHTML =
+                            generateWeekHTML(prevWeekStart);
+                        currentWeekGrid.innerHTML =
+                            generateWeekHTML(currentWeekStart);
+                        nextWeekGrid.innerHTML =
+                            generateWeekHTML(nextWeekStart);
+
+                        // Reset position instantly (no animation)
+                        carouselTrack.style.transition = "none";
+                        carouselTrack.style.transform = "translateX(-33.333%)";
+
+                        // Update week title
+                        updateWeekTitle();
+                    }, 300);
+                }
+            }
+
+            // ==========================================
+            // SWIPE FUNCTIONALITY
+            // ==========================================
+            function initSwipeListeners() {
+                const weekViewContainer =
+                    document.getElementById("weekViewContainer");
+                const carouselTrack = document.getElementById("carouselTrack");
+
+                if (!weekViewContainer || !carouselTrack) {
+                    console.error(
+                        "Week view elements not found for touch handlers",
+                    );
+                    return;
+                }
+
+                console.log("Touch handlers with finger tracking initialized");
+
+                // Touch tracking variables
+                let touchStartX = null;
+                let touchStartY = null;
+                let touchStartTime = null;
+                let isDragging = false;
+                let currentTransform = 0;
+                let touchStartedOnButton = false;
+
+                weekViewContainer.addEventListener(
+                    "touchstart",
+                    function (e) {
+                        // Track if touch started on a button
+                        touchStartedOnButton = !!(
+                            e.target.closest("button") ||
+                            e.target.classList.contains("time-slot-btn")
+                        );
+
+                        // Always capture touch position for swipe detection
+                        const touch = e.touches[0];
+                        touchStartX = touch.clientX;
+                        touchStartY = touch.clientY;
+                        touchStartTime = Date.now();
+                        isDragging = false;
+                        currentTransform = 0;
+
+                        // Disable transitions immediately for smooth tracking
+                        carouselTrack.style.transition = "none";
+                    },
+                    { passive: true },
+                );
+
+                weekViewContainer.addEventListener(
+                    "touchmove",
+                    function (e) {
+                        if (!touchStartX || !touchStartY) return;
+
+                        const touch = e.touches[0];
+                        const deltaX = touch.clientX - touchStartX;
+                        const deltaY = touch.clientY - touchStartY;
+
+                        // Check if this is primarily horizontal movement
+                        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                            if (!isDragging) {
+                                isDragging = true;
+                                e.preventDefault();
+                            }
+
+                            // Calculate drag with dampening
+                            let transformX = deltaX * 0.7;
+                            const maxDrag = weekViewContainer.offsetWidth * 0.3;
+
+                            // Apply resistance curve
+                            if (Math.abs(transformX) > maxDrag) {
+                                const excess = Math.abs(transformX) - maxDrag;
+                                const resistedExcess = excess * 0.2;
+                                transformX =
+                                    transformX > 0
+                                        ? maxDrag + resistedExcess
+                                        : -(maxDrag + resistedExcess);
+                            }
+
+                            currentTransform = transformX;
+
+                            // Apply transform immediately
+                            const baseOffset = -33.333;
+                            const dragPercent =
+                                (transformX / weekViewContainer.offsetWidth) *
+                                100;
+                            carouselTrack.style.transform = `translateX(${baseOffset + dragPercent}%)`;
+                        }
+                    },
+                    { passive: false },
+                );
+
+                weekViewContainer.addEventListener(
+                    "touchend",
+                    function (e) {
+                        if (!touchStartX || !touchStartY) return;
+
+                        const touch = e.changedTouches[0];
+                        const deltaX = touch.clientX - touchStartX;
+                        const deltaY = touch.clientY - touchStartY;
+
+                        // Calculate swipe velocity and distance
+                        const swipeVelocity =
+                            Math.abs(deltaX) / (Date.now() - touchStartTime);
+                        const containerWidth = weekViewContainer.offsetWidth;
+                        const swipePercent = Math.abs(deltaX) / containerWidth;
+
+                        // Detect swipe: fast velocity with minimal distance OR slower swipe with more distance
+                        const shouldSwipe =
+                            (swipeVelocity > 0.5 && Math.abs(deltaX) > 20) ||
+                            (swipeVelocity > 0.3 && Math.abs(deltaX) > 40) ||
+                            swipePercent > 0.2;
+
+                        // Check if this is primarily horizontal movement
+                        const isHorizontal =
+                            Math.abs(deltaX) > Math.abs(deltaY);
+
+                        // If touch started on button and there was no significant horizontal movement, let the button click through
+                        if (touchStartedOnButton && !isDragging) {
+                            // Reset and let button handle the tap
+                            touchStartX = null;
+                            touchStartY = null;
+                            touchStartTime = null;
+                            touchStartedOnButton = false;
+                            return;
+                        }
+
+                        if (isHorizontal && shouldSwipe) {
+                            e.preventDefault();
+
+                            if (deltaX > 0) {
+                                // Swipe right - go backward
+                                // Get current visible days to find how far back we need to go
+                                const currentDays = getWeekDays(
+                                    new Date(currentWeekStart),
+                                );
+                                if (currentDays.length === 0) {
+                                    // Snap back to center
+                                    carouselTrack.style.transition =
+                                        "transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+                                    carouselTrack.style.transform =
+                                        "translateX(-33.333%)";
+                                    return;
+                                }
+
+                                const firstVisibleDay = currentDays[0];
+
+                                // Calculate the new start date - work backwards to find visibleColumns number of visible days
+                                const visibleColumns = getVisibleColumnsCount();
+                                const currentProvider =
+                                    PROVIDERS[DEFAULT_PROVIDER];
+                                const showWeekends = currentProvider
+                                    ? currentProvider.weekends_available
+                                    : true;
+
+                                let newStart = new Date(firstVisibleDay);
+                                let daysFound = 0;
+                                let dayOffset = -1;
+
+                                // Work backwards to find the start date
+                                while (
+                                    daysFound < visibleColumns &&
+                                    dayOffset > -60
+                                ) {
+                                    const testDate = new Date(firstVisibleDay);
+                                    testDate.setDate(
+                                        testDate.getDate() + dayOffset,
+                                    );
+
+                                    const dayOfWeek = testDate.getDay();
+                                    const isWeekend =
+                                        dayOfWeek === 0 || dayOfWeek === 6;
+
+                                    if (showWeekends || !isWeekend) {
+                                        newStart = new Date(testDate);
+                                        daysFound++;
+                                    }
+                                    dayOffset--;
+                                }
+
+                                // Check if new start would be before today
+                                const today = new Date();
+                                today.setHours(0, 0, 0, 0);
+                                newStart.setHours(0, 0, 0, 0);
+
+                                if (newStart < today) {
+                                    console.log(
+                                        "❌ Cannot swipe to dates before today",
+                                    );
+                                    // Snap back to center
+                                    carouselTrack.style.transition =
+                                        "transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+                                    carouselTrack.style.transform =
+                                        "translateX(-33.333%)";
+                                } else {
+                                    // Swipe right - go to previous week
+                                    carouselTrack.style.transition =
+                                        "transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+                                    carouselTrack.style.transform =
+                                        "translateX(0%)";
+
+                                    // Wait for animation to complete, then update data and reset position
+                                    setTimeout(() => {
+                                        currentWeekStart = new Date(newStart);
+
+                                        // Calculate prev, current, next grid dates
+                                        const currentDays = getWeekDays(
+                                            new Date(currentWeekStart),
+                                        );
+                                        const firstCurrentDay = currentDays[0];
+                                        const lastCurrentDay =
+                                            currentDays[currentDays.length - 1];
+
+                                        // Calculate prevWeekStart - work backwards from first current day
+                                        let prevWeekStart = new Date(
+                                            firstCurrentDay,
+                                        );
+                                        let daysFound = 0;
+                                        let dayOffset = -1;
+                                        while (
+                                            daysFound < visibleColumns &&
+                                            dayOffset > -60
+                                        ) {
+                                            const testDate = new Date(
+                                                firstCurrentDay,
+                                            );
+                                            testDate.setDate(
+                                                testDate.getDate() + dayOffset,
+                                            );
+                                            const dayOfWeek = testDate.getDay();
+                                            const isWeekend =
+                                                dayOfWeek === 0 ||
+                                                dayOfWeek === 6;
+                                            if (showWeekends || !isWeekend) {
+                                                prevWeekStart = new Date(
+                                                    testDate,
+                                                );
+                                                daysFound++;
+                                            }
+                                            dayOffset--;
+                                        }
+
+                                        // Calculate nextWeekStart (day after last visible day)
+                                        const nextWeekStart = new Date(
+                                            lastCurrentDay,
+                                        );
+                                        nextWeekStart.setDate(
+                                            nextWeekStart.getDate() + 1,
+                                        );
+
+                                        // Re-render all three weeks with new data
+                                        const prevWeekGrid =
+                                            document.getElementById(
+                                                "prevWeekGrid",
+                                            );
+                                        const currentWeekGrid =
+                                            document.getElementById(
+                                                "currentWeekGrid",
+                                            );
+                                        const nextWeekGrid =
+                                            document.getElementById(
+                                                "nextWeekGrid",
+                                            );
+
+                                        prevWeekGrid.innerHTML =
+                                            generateWeekHTML(prevWeekStart);
+                                        currentWeekGrid.innerHTML =
+                                            generateWeekHTML(currentWeekStart);
+                                        nextWeekGrid.innerHTML =
+                                            generateWeekHTML(nextWeekStart);
+
+                                        // Restore expanded state
+                                        restoreExpandedState();
+
+                                        // Reset position instantly (no animation)
+                                        carouselTrack.style.transition = "none";
+                                        carouselTrack.style.transform =
+                                            "translateX(-33.333%)";
+                                    }, 300);
+                                }
+                            } else {
+                                // Swipe left - go forward
+                                carouselTrack.style.transition =
+                                    "transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+                                carouselTrack.style.transform =
+                                    "translateX(-66.666%)";
+
+                                // Wait for animation to complete, then update data and reset position
+                                setTimeout(() => {
+                                    // Get current visible days and find the last one
+                                    const currentDays = getWeekDays(
+                                        new Date(currentWeekStart),
+                                    );
+                                    if (currentDays.length === 0) return;
+
+                                    const lastVisibleDay =
+                                        currentDays[currentDays.length - 1];
+
+                                    // New start is the day after the last visible day
+                                    const newStart = new Date(lastVisibleDay);
+                                    newStart.setDate(newStart.getDate() + 1);
+                                    currentWeekStart = new Date(newStart);
+
+                                    // Calculate prev, current, next grid dates
+                                    const visibleColumns =
+                                        getVisibleColumnsCount();
+                                    const currentProvider =
+                                        PROVIDERS[DEFAULT_PROVIDER];
+                                    const showWeekends = currentProvider
+                                        ? currentProvider.weekends_available
+                                        : true;
+
+                                    const newCurrentDays = getWeekDays(
+                                        new Date(currentWeekStart),
+                                    );
+                                    const firstCurrentDay = newCurrentDays[0];
+                                    const lastCurrentDay =
+                                        newCurrentDays[
+                                            newCurrentDays.length - 1
+                                        ];
+
+                                    // Calculate prevWeekStart - work backwards from first current day
+                                    let prevWeekStart = new Date(
+                                        firstCurrentDay,
+                                    );
+                                    let daysFound = 0;
+                                    let dayOffset = -1;
+                                    while (
+                                        daysFound < visibleColumns &&
+                                        dayOffset > -60
+                                    ) {
+                                        const testDate = new Date(
+                                            firstCurrentDay,
+                                        );
+                                        testDate.setDate(
+                                            testDate.getDate() + dayOffset,
+                                        );
+                                        const dayOfWeek = testDate.getDay();
+                                        const isWeekend =
+                                            dayOfWeek === 0 || dayOfWeek === 6;
+                                        if (showWeekends || !isWeekend) {
+                                            prevWeekStart = new Date(testDate);
+                                            daysFound++;
+                                        }
+                                        dayOffset--;
+                                    }
+
+                                    // Calculate nextWeekStart (day after last visible day)
+                                    const nextWeekStart = new Date(
+                                        lastCurrentDay,
+                                    );
+                                    nextWeekStart.setDate(
+                                        nextWeekStart.getDate() + 1,
+                                    );
+
+                                    // Re-render all three weeks with new data
+                                    const prevWeekGrid =
+                                        document.getElementById("prevWeekGrid");
+                                    const currentWeekGrid =
+                                        document.getElementById(
+                                            "currentWeekGrid",
+                                        );
+                                    const nextWeekGrid =
+                                        document.getElementById("nextWeekGrid");
+
+                                    prevWeekGrid.innerHTML =
+                                        generateWeekHTML(prevWeekStart);
+                                    currentWeekGrid.innerHTML =
+                                        generateWeekHTML(currentWeekStart);
+                                    nextWeekGrid.innerHTML =
+                                        generateWeekHTML(nextWeekStart);
+
+                                    // Restore expanded state
+                                    restoreExpandedState();
+
+                                    // Reset position instantly (no animation)
+                                    carouselTrack.style.transition = "none";
+                                    carouselTrack.style.transform =
+                                        "translateX(-33.333%)";
+                                }, 300);
+                            }
+                        } else {
+                            // Snap back to center if not a valid swipe
+                            carouselTrack.style.transition =
+                                "transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+                            carouselTrack.style.transform =
+                                "translateX(-33.333%)";
+                        }
+
+                        // Reset touch tracking
+                        touchStartX = null;
+                        touchStartY = null;
+                        touchStartTime = null;
+                        isDragging = false;
+                        currentTransform = 0;
+                    },
+                    { passive: false },
+                );
+            }
+
+            // ==========================================
+            // TIME SLOT SELECTION
+            // ==========================================
+
+            function selectTimeSlot(slot) {
+                selectedSlot = slot;
+
+                // Immediately hide calendar, time slots, timezone section, and all filters
+                const datePickerH5 = document.querySelector(".date-picker h5");
+                const weekViewContainer = document.querySelector(
+                    ".week-view-container",
+                );
+                const calendarSection =
+                    document.querySelector(".calendar-section");
+                const timeSlotsSection = document.querySelector(".time-slots");
+                const timezoneSection =
+                    document.querySelector(".timezone-section");
+                const locationFilterSection = document.getElementById(
+                    "locationFilterSection",
+                );
+                const providerContainer =
+                    document.getElementById("providerContainer");
+                const appointmentTypeSection = document.querySelector(
+                    ".appointment-type-section",
+                );
+
+                if (datePickerH5) datePickerH5.style.display = "none";
+                if (weekViewContainer) weekViewContainer.style.display = "none";
+                if (calendarSection) calendarSection.style.display = "none";
+                if (timeSlotsSection) timeSlotsSection.style.display = "none";
+                if (timezoneSection) timezoneSection.style.display = "none";
+                if (locationFilterSection)
+                    locationFilterSection.style.display = "none";
+                if (providerContainer) providerContainer.style.display = "none";
+                if (appointmentTypeSection)
+                    appointmentTypeSection.style.display = "none";
+
+                // Show confirmation with updated content and automatically trigger form
+                showFinalConfirmation(slot);
+            }
+
+            // Cancel selection (from initial state)
+            function cancelSelection() {
+                // Send message to parent when "choose another time" is clicked
+                const calendarElement = document.querySelector(
+                    ".week-view-container",
+                );
+                const calendarRect = calendarElement.getBoundingClientRect();
+                const scrollNeeded = Math.max(0, calendarRect.top - 20);
+                const message = {
+                    type: "chooseAnotherTime",
+                    scrollNeeded: scrollNeeded,
+                };
+                console.log("🔄 Sending chooseAnotherTime message:", message);
+                if (window.parent !== window) {
+                    window.parent.postMessage(message, "*");
+                }
+
+                resetSelection();
+            }
+
+            // Reset selection
+            function resetSelection() {
+                selectedSlot = null;
+
+                // Hide confirmation
+                const confirmation = document.getElementById("confirmation");
+                confirmation.classList.remove("show");
+
+                // Re-render week view to clear any selection state
+                renderWeekView();
+            }
+
+            // Show fully booked dialog
+            function showFullyBookedDialog(formattedDate) {
+                const slotsContainer =
+                    document.getElementById("slotsContainer");
+                const overlay = document.getElementById("bookingCardOverlay");
+
+                if (!slotsContainer) {
+                    console.error("slotsContainer not found");
+                    return;
+                }
+
+                // Display the fully booked card
+                slotsContainer.innerHTML = `<div class="booking-card"><div class="booking-card-header">FULLY BOOKED FOR THIS DAY</div><div class="booking-card-body"><div class="booking-card-date">${formattedDate}</div><button class="btn-urgent-close" onclick="closeFullyBookedDialog()">CHOOSE ANOTHER TIME</button><div class="urgent-info-container"><img src="urgent-icon.png" alt="Urgent"><div class="urgent-info-text">Urgent appointments may be available <br>for medically serious issues.</div></div><p>To inquire about urgent slots: Book the earliest available date.</p> <p>Your booking form responses help us identify <a href="https://www.chadruffinmd.com/before-your-visit#urgent-conditions" target="_blank">medically urgent cases</a> for priority scheduling.</p><p>We will contact you within the next few regular business hours.</p><p>For questions or immediate assistance, <a href="sms:+12064081085&body=Texting%20is%20convenient%2C%20but%20it%20is%20not%20the%20safest%20method%20for%20sharing%20sensitive%20details%20like%20insurance%20information%20or%20birth%20dates.%20For%20secure%20communications%2C%20the%20next%20message%20will%20have%20a%20link%20to%20our%20portal." target="_parent">text</a> or <a href="tel:+12064081085" target="_parent">call</a> us directly.
+            Call 911 for emergencies.</p></div></div>`;
+
+                // Show the overlay
+                if (overlay) {
+                    overlay.classList.add("active");
+                }
+            }
+
+            // Close fully booked dialog and return to calendar
+            function closeFullyBookedDialog() {
+                console.log("🔄 Closing fully booked dialog");
+                const slotsContainer =
+                    document.getElementById("slotsContainer");
+                const overlay = document.getElementById("bookingCardOverlay");
+
+                // Hide the overlay
+                if (overlay) {
+                    overlay.classList.remove("active");
+                }
+
+                if (slotsContainer) {
+                    slotsContainer.innerHTML = "";
+                }
+            }
+
+            function chooseAnotherTime() {
+                console.log("🔄 Choose another time clicked");
+
+                // Find all elements first
+                const datePickerH5 = document.querySelector(".date-picker h5");
+                const weekViewContainer = document.querySelector(
+                    ".week-view-container",
+                );
+                const calendarSection =
+                    document.querySelector(".calendar-section");
+                const timeSlotsSection = document.querySelector(".time-slots");
+                const timezoneSection =
+                    document.querySelector(".timezone-section");
+                const locationFilterSection = document.getElementById(
+                    "locationFilterSection",
+                );
+                const providerContainer =
+                    document.getElementById("providerContainer");
+                const appointmentTypeSection = document.querySelector(
+                    ".appointment-type-section",
+                );
+                const realCalendar = document.getElementById("realCalendar");
+                const skeleton = document.getElementById("skeletonCalendar");
+
+                console.log("🔍 Elements found:");
+                console.log(
+                    "- datePickerH5:",
+                    !!datePickerH5,
+                    datePickerH5 ? datePickerH5.style.display : "none",
+                );
+                console.log(
+                    "- weekViewContainer:",
+                    !!weekViewContainer,
+                    weekViewContainer
+                        ? weekViewContainer.style.display
+                        : "none",
+                );
+                console.log(
+                    "- calendarSection:",
+                    !!calendarSection,
+                    calendarSection ? calendarSection.style.display : "none",
+                );
+                console.log(
+                    "- timeSlotsSection:",
+                    !!timeSlotsSection,
+                    timeSlotsSection ? timeSlotsSection.style.display : "none",
+                );
+                console.log(
+                    "- timezoneSection:",
+                    !!timezoneSection,
+                    timezoneSection ? timezoneSection.style.display : "none",
+                );
+                console.log(
+                    "- realCalendar:",
+                    !!realCalendar,
+                    realCalendar ? realCalendar.style.display : "none",
+                );
+                console.log(
+                    "- skeleton:",
+                    !!skeleton,
+                    skeleton ? skeleton.style.display : "none",
+                );
+
+                // Restore elements visibility immediately
+                if (datePickerH5) {
+                    datePickerH5.style.display = "block";
+                    console.log("✅ Restored datePickerH5");
+                }
+                if (weekViewContainer) {
+                    weekViewContainer.style.display = "block";
+                    console.log("✅ Restored weekViewContainer");
+                }
+                if (calendarSection) {
+                    calendarSection.style.display = "grid";
+                    console.log("✅ Restored calendarSection");
+                }
+                if (locationFilterSection) {
+                    locationFilterSection.style.display = "block";
+                    console.log("✅ Restored locationFilterSection");
+                }
+                if (providerContainer) {
+                    providerContainer.style.display = "block";
+                    console.log("✅ Restored providerContainer");
+                }
+                if (appointmentTypeSection) {
+                    appointmentTypeSection.style.display = "block";
+                    console.log("✅ Restored appointmentTypeSection");
+                }
+                if (realCalendar) {
+                    realCalendar.style.display = "block";
+                    console.log("✅ Restored realCalendar");
+                }
+                if (skeleton) {
+                    skeleton.style.display = "none";
+                    console.log("✅ Hidden skeleton");
+                }
+
+                // Clear time slots display
+                if (timeSlotsSection) {
+                    timeSlotsSection.style.display = "";
+                    console.log("✅ Cleared timeSlotsSection display");
+                }
+
+                // Hide confirmation and reset state
+                const confirmation = document.getElementById("confirmation");
+                const goBackLink = document.getElementById("goBackLink");
+                if (confirmation) {
+                    confirmation.classList.remove("show");
+                    console.log("✅ Hidden confirmation");
+                }
+                if (goBackLink) {
+                    goBackLink.style.display = "none";
+                    console.log("✅ Hidden goBackLink");
+                }
+
+                // Reset selection state
+                selectedSlot = null;
+                selectedDate = null;
+
+                // Reset timeSlotsHeader to default state
+                const timeSlotsHeaderElement =
+                    document.getElementById("timeSlotsHeader");
+                if (timeSlotsHeaderElement) {
+                    timeSlotsHeaderElement.textContent = "Available Times";
+                    timeSlotsHeaderElement.style.display = "block";
+                    console.log("✅ Restored timeSlotsHeader");
+                }
+
+                // Clear the slots container
+                const slotsContainer =
+                    document.getElementById("slotsContainer");
+                if (slotsContainer) {
+                    slotsContainer.innerHTML = "";
+                    console.log("✅ Cleared slotsContainer");
+                }
+
+                // Remove selection from slots
+                document
+                    .querySelectorAll(".time-slot.selected")
+                    .forEach((el) => {
+                        el.classList.remove("selected");
+                    });
+
+                // Hide time slots and reset calendar layout
+                if (timeSlotsSection) timeSlotsSection.classList.remove("show");
+                if (calendarSection)
+                    calendarSection.classList.remove("has-slots");
+
+                // Force re-render week view immediately
+                console.log("🔄 About to re-render week view");
+                renderWeekView();
+                console.log("✅ Week view re-rendered");
+
+                // Send message to parent about choosing another time - scroll to top
+                setTimeout(() => {
+                    const appointmentContainer = document.querySelector(
+                        ".appointment-container",
+                    );
+                    const containerRect =
+                        appointmentContainer.getBoundingClientRect();
+                    const scrollNeeded = Math.max(0, containerRect.top);
+                    const message = {
+                        type: "chooseAnotherTime",
+                        scrollNeeded: scrollNeeded,
+                    };
+                    console.log(
+                        "🔄 Sending chooseAnotherTime message (scroll to top):",
+                        message,
+                    );
+                    if (window.parent !== window) {
+                        window.parent.postMessage(message, "*");
+                    }
+                }, 50);
+            }
+
+            function showFinalConfirmation(slot) {
+                const confirmation = document.getElementById("confirmation");
+                const goBackLink = document.getElementById("goBackLink");
+
+                // Get provider name from lookup table
+                const providerName =
+                    PROVIDERS[DEFAULT_PROVIDER]?.name || DEFAULT_PROVIDER;
+
+                // Format confirmation based on appointment type
+                let confirmationHTML;
+                if (slot.team_appointment && slot.team_appointment_slots) {
+                    // For team appointments, show detailed list from team_appointment_slots
+
+                    // Check if all appointments have the same location
+                    const firstFacility =
+                        slot.team_appointment_slots[0].facility_description;
+                    const firstAddress =
+                        slot.team_appointment_slots[0].facility_address;
+                    const sameLocation = slot.team_appointment_slots.every(
+                        (appt) =>
+                            appt.facility_description === firstFacility &&
+                            appt.facility_address === firstAddress,
+                    );
+
+                    // Check if all appointments are on the same date
+                    const firstDate = formatDate(
+                        slot.team_appointment_slots[0].start,
+                    );
+                    const sameDate = slot.team_appointment_slots.every(
+                        (appt) => formatDate(appt.start) === firstDate,
+                    );
+
+                    let appointmentsList;
+
+                    if (sameDate) {
+                        // Same date: show date once, then list times and providers
+                        const tzAbbr = getTimezoneAbbreviation(
+                            slot.team_appointment_slots[0].start,
+                        );
+                        const appointmentsText = slot.team_appointment_slots
+                            .map((appt) => {
+                                const startTime = formatTime(appt.start);
+                                const endTime = formatTime(appt.end);
+
+                                if (!sameLocation) {
+                                    return `<strong>${startTime} to ${endTime}</strong><br>${appt.provider} for ${appt.appointment_type}<br><span style="font-size: 0.9em;">${appt.facility_description}<br>${appt.facility_address}<br>${appt.facility_phone}</span>`;
+                                } else {
+                                    return `<strong>${startTime} to ${endTime}</strong><br>${appt.provider} for ${appt.appointment_type}`;
+                                }
+                            })
+                            .join("<br><br>");
+
+                        appointmentsList = `<p style="margin: 10px 0 20px 0; padding-left: 60px; color: #267a87;"><strong>${firstDate}</strong><br>${appointmentsText}</p>`;
+                    } else {
+                        // Different dates: show full date/time for each
+                        appointmentsList = slot.team_appointment_slots
+                            .map((appt, index) => {
+                                const startTime = formatTime(appt.start);
+                                const endTime = formatTime(appt.end);
+                                const tzAbbr = getTimezoneAbbreviation(
+                                    appt.start,
+                                );
+                                const date = formatDate(appt.start);
+                                const topMargin = index === 0 ? "10px" : "20px";
+
+                                if (sameLocation) {
+                                    return `<p style="margin: ${topMargin} 0 20px 0; padding-left: 60px; color: #267a87;"><strong>${startTime} to ${endTime} ${tzAbbr}</strong><br><strong>${date}</strong><br>${appt.provider} for ${appt.appointment_type}</p>`;
+                                } else {
+                                    return `<p style="margin: ${topMargin} 0 20px 0; padding-left: 60px; color: #267a87;"><strong>${startTime} to ${endTime} ${tzAbbr}</strong><br><strong>${date}</strong><br>${appt.provider} for ${appt.appointment_type}<br><span style="font-size: 0.9em;">${appt.facility_description}<br>${appt.facility_address}<br>${appt.facility_phone}</span></p>`;
+                                }
+                            })
+                            .join("");
+                    }
+
+                    // Add location info once at the end if all appointments are at same location
+                    const firstPhone =
+                        slot.team_appointment_slots[0].facility_phone;
+                    const locationInfo = sameLocation
+                        ? `<p style="margin: 20px 0; padding-left: 60px; font-size: 0.9em; color: #267a87;">${firstFacility}<br>${firstAddress}<br>${firstPhone}</p>`
+                        : "";
+
+                    confirmationHTML = `
+                    ${appointmentsList}
+                    ${locationInfo}
+                    <div style="display: flex; align-items: center; margin: 20px 0 10px 0;">
+                        <img src="icon-point-indigo.png" alt="" style="width: 50px; height: 50px; flex-shrink: 0; margin-right: 10px;">
+                        <p style="margin: 0; font-size: 18px; color: #2e2b82; font-weight: bold; text-transform: uppercase;">Fill out the form below to reserve your spot</p>
+                    </div>
+                    <p style="margin: 10px 0 20px 60px; font-size: 18px; color: #2e2b82; font-weight: bold; text-transform: uppercase;">These questions help us plan your visit, estimate your costs, and minimize extra appointments.</p>
+                `;
+                } else {
+                    // For regular appointments, show appointment type with provider
+                    const startTime = formatSlotTime(slot);
+                    const endTime = formatTime(slot.end);
+                    const tzAbbr = getTimezoneAbbreviation(slot.start);
+                    const date = formatDate(getFirstStartTime(slot));
+
+                    confirmationHTML = `
+                    <p style="margin: 10px 0 20px 0; padding-left: 60px; color: #267a87;"><strong>${startTime} to ${endTime} ${tzAbbr}</strong><br><strong>${date}</strong><br>${providerName} for ${DEFAULT_APPOINTMENT_TYPE}</p>
+                    <p style="margin: 20px 0; padding-left: 60px; font-size: 0.9em; color: #267a87;">${slot.facility_description}<br>${slot.facility_address}<br>${slot.facility_phone}</p>
+                    <div style="display: flex; align-items: center; margin: 20px 0 10px 0;">
+                        <img src="icon-point-indigo.png" alt="" style="width: 50px; height: 50px; flex-shrink: 0; margin-right: 10px;">
+                        <p style="margin: 0; font-size: 18px; color: #2e2b82; font-weight: bold; text-transform: uppercase;">Fill out the form below to reserve your spot</p>
+                    </div>
+                    <p style="margin: 10px 0 20px 60px; font-size: 18px; color: #2e2b82; font-weight: bold; text-transform: uppercase;">These questions help us plan your visit, estimate your costs, and minimize extra appointments.</p>
+                `;
+                }
+
+                confirmation.innerHTML = confirmationHTML;
+                confirmation.classList.add("show");
+                if (goBackLink) goBackLink.style.display = "inline-block";
+
+                // Force iframe height update after showing confirmation
+                setTimeout(() => postHeight(), 100);
+
+                // Get start date/time in Pacific time
+                const startTime = convertToPacificISO(slot.start);
+
+                // Get location name from lookup table
+                const locationName =
+                    LOCATIONS[DEFAULT_FACILITY]?.name || DEFAULT_FACILITY;
+
+                console.log("📋 Appointment start time (Pacific):", startTime);
+                console.log("📋 Provider:", providerName);
+                console.log("📋 Location:", locationName);
+                console.log("📋 Appointment Type:", DEFAULT_APPOINTMENT_TYPE);
+                console.log("📋 Full slot data:", slot);
+
+                // Send message to parent to show JotForm below confirmation and scroll to show confirmation
+                setTimeout(() => {
+                    const confirmationRect =
+                        confirmation.getBoundingClientRect();
+
+                    // Calculate scroll position to show confirmation properly
+                    // Use bottom of confirmation for better mobile visibility
+                    const confirmationBottom = confirmationRect.bottom;
+                    const confirmationTop = confirmationRect.top;
+
+                    // Add file_upload_bool = false to slot data for appointment bookings
+                    const slotDataWithFlag = {
+                        ...slot,
+                        file_upload_bool: false,
+                    };
+
+                    const message = {
+                        type: "continueToForm",
+                        slotData: slotDataWithFlag, // Send entire slot object with all data including file_upload_bool
+                        appointment: startTime, // Keep for backward compatibility
+                        provider: providerName, // Keep for backward compatibility
+                        location: locationName, // Keep for backward compatibility
+                        appointmentType: DEFAULT_APPOINTMENT_TYPE, // Keep for backward compatibility
+                        scrollNeeded: Math.max(0, confirmationTop - 20),
+                        confirmationBottom: confirmationBottom + 20, // Add exact position for iframe resizing
+                        confirmationTop: Math.max(0, confirmationTop - 20), // Send top position for mobile scroll
+                        file_upload_bool: false, // Explicitly indicate this is an appointment booking
+                    };
+                    console.log(
+                        "✅ Sending continueToForm message with full slot data:",
+                        message,
+                    );
+                    if (window.parent !== window) {
+                        window.parent.postMessage(message, "*");
+                    }
+                }, 100);
+            }
+
+            // ==========================================
+            // DATA FETCHING
+            // ==========================================
+
+            // Check user's timezone and show warning if different from Pacific
+            function checkTimezone() {
+                const weekTitle = document.getElementById("weekTitle");
+                if (!weekTitle) {
+                    console.warn("⚠️ weekTitle element not found");
+                    return;
+                }
+
+                const deviceTimezone =
+                    Intl.DateTimeFormat().resolvedOptions().timeZone;
+                console.log("🌍 Device timezone detected:", deviceTimezone);
+
+                // IANA timezone to display name mapping
+                const ianaToDisplayName = {
+                    "Pacific/Honolulu": "Hawaii Time",
+                    "America/Los_Angeles": "Pacific Time",
+                    "America/Denver": "Mountain Time",
+                    "America/Phoenix": "Mountain Time",
+                    "America/Chicago": "Central Time",
+                    "America/New_York": "Eastern Time",
+                    "America/Anchorage": "Alaska Time",
+                };
+
+                const mappedDeviceTimezone = ianaToDisplayName[deviceTimezone];
+                console.log(
+                    "🗺️ Mapped timezone:",
+                    mappedDeviceTimezone || "Unknown",
+                );
+
+                // Only show warning if device timezone is NOT Pacific
+                if (
+                    mappedDeviceTimezone &&
+                    mappedDeviceTimezone !== "Pacific Time"
+                ) {
+                    weekTitle.innerHTML =
+                        '<span class="timezone-warning">Appointments are shown in Pacific Time</span>';
+                    console.log(
+                        "✅ Timezone warning added for",
+                        mappedDeviceTimezone,
+                    );
+                } else if (!mappedDeviceTimezone) {
+                    // Unknown timezone - show warning anyway
+                    weekTitle.innerHTML =
+                        '<span class="timezone-warning">Appointments are shown in Pacific Time</span>';
+                    console.log(
+                        "✅ Timezone warning added for unknown timezone",
+                    );
+                } else {
+                    console.log(
+                        "ℹ️ User is in Pacific Time - no warning needed",
+                    );
+                }
+            }
+
+            function applyFacilityFilter(facilityId) {
+                const filteredSlots = allAppointmentData.filter((slot) => {
+                    return slot.facility_id == facilityId;
+                });
+
+                appointmentData.length = 0;
+                appointmentData.push(...filteredSlots);
+
+                initAppointmentTypeRadios();
+                initProviderDropdown();
+                renderWeekView();
+            }
+
+            async function fetchAppointmentData() {
+                const perfStart = performance.now();
+                const maxRetries = 3;
+
+                for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                    try {
+                        console.log(
+                            `🔄 Fetching appointment data (attempt ${attempt}/${maxRetries})...`,
+                        );
+                        const fetchStart = performance.now();
+
+                        const response = await fetch(
+                            "https://appointment-service-40113428780.us-west1.run.app/get-slots",
+                        );
+
+                        if (!response.ok) {
+                            throw new Error(
+                                `HTTP ${response.status}: ${response.statusText}`,
+                            );
+                        }
+
+                        const parseStart = performance.now();
+                        const data = await response.json();
+                        const parseEnd = performance.now();
+
+                        console.log("⏱️ Performance:");
+                        console.log(
+                            `  Network time: ${(parseStart - fetchStart).toFixed(0)}ms`,
+                        );
+                        console.log(
+                            `  JSON parse: ${(parseEnd - parseStart).toFixed(0)}ms`,
+                        );
+                        console.log(
+                            `✅ Success on attempt ${attempt}:`,
+                            data.available_slots.length,
+                            "slots",
+                        );
+
+                        const filterStart = performance.now();
+                        allAppointmentData.length = 0;
+                        allAppointmentData.push(...data.available_slots);
+
+                        hideErrorMessage();
+                        applyFacilityFilter(DEFAULT_FACILITY);
+
+                        const perfEnd = performance.now();
+                        console.log(
+                            `  Filter & render: ${(perfEnd - filterStart).toFixed(0)}ms`,
+                        );
+                        console.log(
+                            `  🎯 TOTAL: ${(perfEnd - perfStart).toFixed(0)}ms`,
+                        );
+                        return; // Success - exit
+                    } catch (error) {
+                        const errorType =
+                            error.name === "TimeoutError"
+                                ? "TIMEOUT"
+                                : error.name === "AbortError"
+                                  ? "TIMEOUT"
+                                  : "ERROR";
+                        console.warn(
+                            `⚠️ Attempt ${attempt} failed (${errorType}):`,
+                            error.message,
+                        );
+
+                        // If this was the last attempt, show error
+                        if (attempt === maxRetries) {
+                            console.error(
+                                `❌ All ${maxRetries} attempts failed`,
+                            );
+                            showErrorMessage(
+                                "Unable to load appointments. The server may be slow or unavailable. Please refresh the page.",
+                            );
+                            return;
+                        }
+
+                        // Wait before retry (exponential backoff)
+                        const delayMs = 500 * attempt; // 500ms, 1000ms
+                        console.log(`⏳ Retrying in ${delayMs}ms...`);
+                        await new Promise((resolve) =>
+                            setTimeout(resolve, delayMs),
+                        );
+                    }
+                }
+            }
+
+            function showErrorMessage(message) {
+                const errorEl = document.getElementById("errorMessage");
+                if (errorEl) {
+                    errorEl.textContent = message;
+                    errorEl.classList.add("show");
+                }
+            }
+
+            function hideErrorMessage() {
+                const errorEl = document.getElementById("errorMessage");
+                if (errorEl) errorEl.classList.remove("show");
+            }
+
+            // ==========================================
+            // INITIALIZATION
+            // ==========================================
+
+            // Initialize week start to today
+            function initializeWeekStart() {
+                const today = new Date();
+                currentWeekStart = new Date(
+                    today.getFullYear(),
+                    today.getMonth(),
+                    today.getDate(),
+                );
+            }
+
+            // Initialize on page load
+            document.addEventListener("DOMContentLoaded", async () => {
+                console.log(
+                    "🚀 Initializing appointment picker (week view)...",
+                );
+
+                initializeWeekStart();
+                initLocationDropdown();
+
+                await fetchAppointmentData();
+
+                // Add resize handler to re-render when screen size changes
+                let resizeTimeout;
+                window.addEventListener("resize", () => {
+                    clearTimeout(resizeTimeout);
+                    resizeTimeout = setTimeout(() => {
+                        renderWeekView();
+                    }, 250);
+                });
+
+                // Initialize swipe listeners
+                initSwipeListeners();
+
+                console.log("✅ Initialization complete");
+            });
+
+            // ==========================================
+            // MESSAGE LISTENER FROM PARENT
+            // ==========================================
+            window.addEventListener("message", (event) => {
+                if (event.data.type === "triggerUploadDocuments") {
+                    console.log(
+                        "📤 Received triggerUploadDocuments from parent",
+                    );
+                    // Find and click the Upload Documents button
+                    const uploadButton = document.querySelector(
+                        ".underline-toggle button:nth-child(2)",
+                    );
+                    if (uploadButton) {
+                        uploadButton.click();
+                        console.log("✅ Upload Documents button clicked");
+                    }
+                } else if (event.data.type === "triggerScheduleAppointment") {
+                    console.log(
+                        "📅 Received triggerScheduleAppointment from parent",
+                    );
+                    // Find and click the Schedule An Appointment button
+                    const scheduleButton = document.querySelector(
+                        ".underline-toggle button:first-child",
+                    );
+                    if (scheduleButton) {
+                        scheduleButton.click();
+                        console.log(
+                            "✅ Schedule An Appointment button clicked",
+                        );
+                    }
+                } else if (event.data.type === "requestHeightUpdate") {
+                    console.log("📏 Received requestHeightUpdate from parent");
+                    // Send current height to parent
+                    postHeight();
+                }
+            });
+
+            // ==========================================
+            // HEIGHT COMMUNICATION FOR IFRAME
+            // ==========================================
+
+            // Height helper function for iframe communication
+            function postHeight() {
+                if (window.parent !== window) {
+                    const h = document.documentElement.scrollHeight;
+                    const message = { type: "pickerHeight", value: h };
+                    console.log("📏 Sending height message:", message);
+                    window.parent.postMessage(message, "*");
+                }
+            }
+
+            /* send once after DOM ready … */
+            document.addEventListener("DOMContentLoaded", postHeight);
+
+            /* …and every time something inside grows/shrinks */
+            new ResizeObserver(postHeight).observe(document.documentElement);
+        </script>
+    </body>
+</html>

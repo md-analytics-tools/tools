@@ -1,0 +1,1001 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Scheduling</title>
+    <!-- Enhanced Webflow Embed Code for Appointment Booking System -->
+    <!-- calendar-fix-bundle-v55 -->
+    <link rel="stylesheet" href="https://use.typekit.net/tvp8kst.css" />
+
+<style>
+    /* Reset body and html margins/padding */
+    body {
+        margin: 0;
+        padding: 0;
+    }
+
+    html,
+    body {
+        width: 100%;
+        max-width: none;
+    }
+
+
+
+    /* Default iframe styling */
+    .appointment-iframe {
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        overflow: hidden;
+        display: block !important;
+        transition: height 0.3s ease;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        vertical-align: top !important;
+    }
+
+    /* Mobile-specific iframe styling */
+    @media screen and (max-width: 768px) and (pointer: coarse) {
+        .appointment-iframe {
+            margin: 0 -15px !important;
+        }
+    }
+
+    /* Default iframe behavior for desktop (even when narrow) */
+    .webflow-appointment-iframe {
+        margin: 0 auto !important;
+        padding: 0 !important;
+        border: 0 !important;
+        outline: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        display: block !important;
+    }
+
+    /* Aggressive edge-to-edge styling only on actual mobile devices */
+    @media screen and (max-width: 768px) and (pointer: coarse) {
+        .webflow-appointment-iframe {
+            margin: 0 -15px !important;
+            width: calc(100% + 30px) !important;
+            max-width: calc(100% + 30px) !important;
+        }
+
+        .webflow-appointment-iframe[src*="appointment"],
+        .webflow-appointment-iframe[src*="form-appt-picker"],
+        .webflow-appointment-iframe[src*="form-contact"] {
+            width: calc(100% + 30px) !important;
+            margin: 0 -15px !important;
+        }
+    }
+
+    /* iOS Safari specific fixes */
+    /* @supports (-webkit-touch-callout: none) {
+        .webflow-appointment-iframe {
+            /* Reset negative margins on iOS */
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            /* Remove transform that can cause rendering issues */
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+
+        .appointment-iframe {
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+    }
+
+    /* Additional iOS WebKit specific targeting */
+    @media screen and (-webkit-min-device-pixel-ratio: 0) {
+        _::-webkit-full-page-media,
+        _:future,
+        :root .webflow-appointment-iframe {
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+    } */
+
+    /* Simple iframe switching - no complex positioning */
+    .webflow-iframe-container {
+        width: 100%;
+        text-align: center;
+        margin-top: 0;
+        padding-top: 0;
+    }
+
+    .appointment-iframe {
+        width: 100%;
+        border: none;
+        transition: opacity 0.3s ease;
+    }
+
+    #webflowAppointmentFrame {
+        display: block !important;
+        margin-top: -20px;
+    }
+
+    #webflowAppointmentFrame.hidden {
+        display: none !important;
+        height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    #webflowContactForm {
+        display: none !important;
+    }
+
+    #webflowContactForm.active {
+        display: block !important;
+        margin: 0 auto !important;
+        margin-top: 5px !important;
+        padding: 0 !important;
+        text-align: center !important;
+        z-index: 1 !important;
+        position: relative !important;
+    }
+
+    /* Ensure JotForm iframe is centered on desktop */
+    #webflowContactForm.webflow-appointment-iframe {
+        margin: 0 auto !important;
+        /* display controlled by .active class, not here */
+    }
+
+    /* Desktop centering - override mobile edge-to-edge for desktop */
+    @media screen and (min-width: 769px) {
+        #webflowContactForm.webflow-appointment-iframe {
+            max-width: 770px !important;
+            width: 100% !important;
+            margin: 0 auto !important;
+            left: auto !important;
+            right: auto !important;
+            position: relative !important;
+        }
+    }
+
+    /* Container should allow proper centering */
+    .webflow-iframe-container {
+        text-align: center !important;
+        width: 100% !important;
+    }
+
+    /* Add spacing when upload tab is active */
+    .webflow-iframe-container.upload-active {
+        padding-top: 25px !important;
+    }
+
+    /* Top Menu Toggle */
+    .top-menu-container {
+        text-align: center;
+        padding: 20px 0 0;
+        margin-bottom: 0;
+        background: white;
+    }
+
+    .underline-toggle {
+        display: inline-flex;
+        gap: 30px;
+    }
+
+    .underline-toggle button {
+        padding: 10px 20px;
+        border: none;
+        background: transparent;
+        color: #267a87;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        font-family: kyrial-display-pro, "Helvetica", Arial, sans-serif;
+    }
+
+    .underline-toggle button::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 3px;
+        background: #00a69c;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+    }
+
+    .underline-toggle button.active {
+        color: #2e2b82;
+    }
+
+    .underline-toggle button.active::after {
+        width: 100%;
+    }
+
+    .underline-toggle button:hover:not(.active) {
+        color: #00a69c;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .top-menu-container {
+            padding: 15px 0 0;
+            margin-bottom: 0;
+        }
+
+        .underline-toggle {
+            gap: 20px;
+        }
+
+        .underline-toggle button {
+            font-size: 15px;
+            padding: 8px 15px;
+        }
+    }
+
+    /* body {
+        margin: 0 -5px;
+        width: calc(100% + 10px);
+    } */
+
+
+
+</style>
+</head>
+<body>
+
+<!-- Top Menu Toggle -->
+<div class="top-menu-container">
+    <div class="underline-toggle">
+        <button class="active" id="scheduleApptTab">
+            Schedule An Appointment
+        </button>
+        <button id="uploadDocsTab">Upload Documents</button>
+    </div>
+</div>
+
+<div class="webflow-iframe-container">
+    <iframe
+        id="webflowAppointmentFrame"
+        class="appointment-iframe webflow-appointment-iframe"
+        src="https://md-tools.vercel.app/appointment-picker.html"
+        frameborder="0"
+        scrolling="no"
+    >
+    </iframe>
+
+    <iframe
+        id="webflowContactForm"
+        class="appointment-iframe webflow-appointment-iframe"
+        src=""
+        frameborder="0"
+        scrolling="no"
+        style="display: none"
+    >
+    </iframe>
+</div>
+
+<script>
+    (function () {
+        // Namespace to avoid conflicts with other scripts
+        const WebflowAppointmentBooking = {
+            iframe: null,
+            contactForm: null,
+            iframeContainer: null,
+            pendingAppointmentData: null,
+            formLoaded: false,
+            jotformPreloadStarted: false,
+            scrollTimeout: null,
+            isScrolling: false,
+            MOBILE_NAV_HEIGHT: 160,
+            DESKTOP_NAV_HEIGHT: 160,
+
+            // ============================================
+            // CONFIG: URL Parameter Mapping
+            // ============================================
+            // Maps URL parameter codes to appointment types
+            urlParameterConfig: {
+                appt_type: {
+                    entfu: "ENT Follow Up",
+                    entnew: "ENT New Patient",
+                    audfu: "Audiology Follow Up",
+                    audnew: "Audiology New Patient",
+                    allergy: "Allergy Testing"
+                }
+                // Add more parameter mappings here as needed
+                // provider: { ... },
+                // location: { ... }
+            },
+
+            // Parse URL parameters from current page
+            getURLParameters: function() {
+                const params = new URLSearchParams(window.location.search);
+                const parsedParams = {};
+                
+                // Process each configured parameter type
+                for (const [paramKey, mappings] of Object.entries(this.urlParameterConfig)) {
+                    const paramValue = params.get(paramKey);
+                    if (paramValue && mappings[paramValue]) {
+                        parsedParams[paramKey] = mappings[paramValue];
+                        console.log(`📝 URL parameter detected: ${paramKey}=${paramValue} → ${mappings[paramValue]}`);
+                    }
+                }
+                
+                return parsedParams;
+            },
+
+            init: function () {
+                console.log("🚀 WebflowAppointmentBooking init() called");
+                
+                this.iframe = document.getElementById(
+                    "webflowAppointmentFrame",
+                );
+                this.contactForm =
+                    document.getElementById("webflowContactForm");
+                this.iframeContainer = document.querySelector(".webflow-iframe-container");
+                this.pendingSlotData = null;
+
+                console.log("🔍 Found iframe:", this.iframe, "contactForm:", this.contactForm);
+
+                if (!this.iframe || !this.contactForm) {
+                    console.error(
+                        "❌ Webflow appointment booking: Required elements not found!",
+                    );
+                    return;
+                }
+
+                // Parse URL parameters and pass to iframe
+                const urlParams = this.getURLParameters();
+                if (Object.keys(urlParams).length > 0) {
+                    const iframeParams = new URLSearchParams();
+                    if (urlParams.appt_type) {
+                        iframeParams.set('appointment_type', urlParams.appt_type);
+                    }
+                    // Add more parameters here as needed
+                    
+                    const iframeSrc = `https://md-tools.vercel.app/appointment-picker.html`;
+                    this.iframe.src = iframeSrc;
+                    console.log(`📝 Loading iframe with parameters: ${iframeSrc}`);
+                }
+
+                this.setupTabToggle();
+                this.setupEventListeners();
+                console.log(
+                    "Enhanced Webflow appointment booking system initialized",
+                );
+            },
+
+            setupTabToggle: function () {
+                const scheduleTab = document.getElementById("scheduleApptTab");
+                const uploadTab = document.getElementById("uploadDocsTab");
+
+                console.log("🔍 Setting up tab toggle. Found scheduleTab:", scheduleTab, "uploadTab:", uploadTab);
+
+                if (!scheduleTab || !uploadTab) {
+                    console.error("❌ Tab elements not found!");
+                    return;
+                }
+
+                console.log("✅ Tab elements found, adding event listeners...");
+
+                scheduleTab.addEventListener("click", () => {
+                    console.log("📅 Schedule An Appointment tab clicked");
+
+                    // Update tab active states
+                    scheduleTab.classList.add("active");
+                    uploadTab.classList.remove("active");
+
+                    // Remove upload spacing from container
+                    if (this.iframeContainer) {
+                        this.iframeContainer.classList.remove("upload-active");
+                    }
+
+                    // Show appointment picker (remove .hidden class)
+                    if (this.iframe) {
+                        this.iframe.classList.remove("hidden");
+                        console.log("✅ Appointment picker shown");
+                    }
+                    
+                    // Hide JotForm (remove .active class to let base CSS hide it)
+                    if (this.contactForm) {
+                        this.contactForm.classList.remove("active");
+                        console.log("✅ JotForm hidden");
+                    }
+
+                    // Send message to iframe to trigger Schedule An Appointment
+                    if (this.iframe && this.iframe.contentWindow) {
+                        this.iframe.contentWindow.postMessage(
+                            { type: "triggerScheduleAppointment" },
+                            "*"
+                        );
+                    }
+                });
+
+                uploadTab.addEventListener("click", () => {
+                    console.log("📤 Upload Documents tab clicked");
+
+                    // Update tab active states
+                    uploadTab.classList.add("active");
+                    scheduleTab.classList.remove("active");
+
+                    // Add upload spacing to container
+                    if (this.iframeContainer) {
+                        this.iframeContainer.classList.add("upload-active");
+                    }
+
+                    // Hide appointment picker immediately
+                    if (this.iframe) {
+                        this.iframe.classList.add("hidden");
+                        console.log("✅ Appointment picker hidden for file upload");
+                    }
+
+                    // Ensure JotForm is loaded (preload should have done this already)
+                    if (!this.formLoaded) {
+                        console.log("⚠️ JotForm not preloaded yet, loading now...");
+                        this.preloadJotForm();
+                        
+                        // Wait for it to load, then show (no scroll)
+                        this.contactForm.onload = () => {
+                            console.log("✅ JotForm loaded");
+                            this.sendImmediateFormData({ file_upload_bool: true });
+                            setTimeout(() => {
+                                this.contactForm.classList.add("active");
+                                console.log("✅ JotForm shown with file_upload_bool");
+                            }, 100);
+                        };
+                    } else {
+                        // JotForm already preloaded - instant display!
+                        console.log("⚡ JotForm already preloaded - showing instantly");
+                        this.sendImmediateFormData({ file_upload_bool: true });
+                        // Show immediately with minimal delay for data to be sent (no scroll)
+                        setTimeout(() => {
+                            this.contactForm.classList.add("active");
+                            console.log("✅ JotForm shown instantly with file_upload_bool");
+                        }, 20);
+                    }
+                });
+            },
+
+            sendImmediateFormData: function (data) {
+                console.log("📤 sendImmediateFormData called with:", data);
+                try {
+                    if (this.contactForm && this.contactForm.contentWindow) {
+                        const message = {
+                            type: "slotData",
+                            data: data,
+                        };
+                        console.log("📤 Sending immediate slotData to JotForm:", JSON.stringify(message, null, 2));
+                        this.contactForm.contentWindow.postMessage(message, "*");
+                        console.log("✅ Immediate slotData sent");
+                    } else {
+                        console.error("❌ contactForm or contentWindow not available");
+                    }
+                } catch (err) {
+                    console.error("❌ sendImmediateFormData failed:", err);
+                }
+            },
+
+            sendFormData: function () {
+                console.log("📤 sendFormData called");
+                console.log("   pendingSlotData:", this.pendingSlotData);
+                console.log("   pendingAppointmentData:", this.pendingAppointmentData);
+                
+                try {
+                    if (this.contactForm && this.contactForm.contentWindow) {
+                        // Send slotData to JotForm (contains full appointment data or file_upload_bool)
+                        if (this.pendingSlotData) {
+                            const message = {
+                                type: "slotData",
+                                data: this.pendingSlotData,
+                            };
+                            console.log("📤 Sending slotData message to JotForm:", JSON.stringify(message, null, 2));
+                            this.contactForm.contentWindow.postMessage(message, "*");
+                            console.log("✅ slotData message sent");
+                        }
+
+                        // Also send appointment label for backward compatibility
+                        if (this.pendingAppointmentData) {
+                            const message = {
+                                type: "appointmentSelected",
+                                data: { label: this.pendingAppointmentData },
+                            };
+                            console.log("📤 Sending appointmentSelected message to JotForm:", JSON.stringify(message, null, 2));
+                            this.contactForm.contentWindow.postMessage(message, "*");
+                            console.log("✅ appointmentSelected message sent");
+                        }
+
+                        // Clear pending data
+                        this.pendingAppointmentData = null;
+                        this.pendingSlotData = null;
+                    } else {
+                        console.error("❌ contactForm or contentWindow not available");
+                    }
+                } catch (err) {
+                    console.error("❌ sendFormData failed:", err);
+                }
+            },
+
+            // Enhanced form data extraction with fallback support
+            extractFormData: function () {
+                console.log(
+                    "📋 Attempting to extract form data from JotForm iframe",
+                );
+
+                try {
+                    const formDoc =
+                        this.contactForm.contentDocument ||
+                        this.contactForm.contentWindow.document;
+                    if (!formDoc) {
+                        console.warn(
+                            "📋 Cannot access form document - CSP or cross-origin restriction",
+                        );
+                        return null;
+                    }
+
+                    const emojiRE = /(👂🏻|👃🏻|🗣️)/gu;
+                    const serviceLine =
+                        formDoc.getElementById("input_6")?.value || "";
+                    const serviceLineCleaned = serviceLine
+                        .replace(emojiRE, "")
+                        .trim();
+                    const appointmentDateTime = String(
+                        formDoc.getElementById("input_101")?.value ||
+                            this.pendingAppointmentData ||
+                            "",
+                    );
+
+                    const data = {
+                        location:
+                            formDoc.getElementById("input_89")?.value || "",
+                        provider:
+                            formDoc.getElementById("input_90")?.value || "",
+                        appointment_date_time: appointmentDateTime,
+                        serviceLine: serviceLineCleaned,
+                        condition:
+                            formDoc.getElementById("input_48")?.value || "",
+                        urgent: formDoc.getElementById("input_58")?.value || "",
+                        extra_services:
+                            formDoc.getElementById("input_57")?.value || "",
+                        unsecure_text_ok:
+                            formDoc.getElementById("input_84")?.value || "",
+                        insurance:
+                            formDoc.getElementById("input_16")?.value || "",
+                        otherInsurances:
+                            formDoc.getElementById("input_26")?.value || "",
+                        email: formDoc.getElementById("input_1")?.value || "",
+                        phone_number: (
+                            formDoc.getElementById("input_11")?.value || ""
+                        ).replace(/\\D/g, ""),
+                        newsletter:
+                            formDoc.getElementById("input_5_0")?.checked ||
+                            false,
+                    };
+
+                    console.log("📋 Successfully extracted form data:", data);
+                    return data;
+                } catch (err) {
+                    console.error("📋 Error extracting form data:", err);
+                    return null;
+                }
+            },
+
+            // Monitor form submission attempts
+            monitorFormSubmission: function () {
+                if (!this.contactForm.contentWindow) return;
+
+                try {
+                    const formDoc =
+                        this.contactForm.contentDocument ||
+                        this.contactForm.contentWindow.document;
+                    if (!formDoc) return;
+
+                    const form = formDoc.querySelector("form.jotform-form");
+                    if (!form) return;
+
+                    // Listen for form submission
+                    form.addEventListener("submit", (e) => {
+                        console.log("📋 Form submission detected");
+                        const formData = this.extractFormData();
+                        if (formData) {
+                            // Relay to parent window
+                            try {
+                                window.parent.postMessage(
+                                    {
+                                        type: "jotformSubmission",
+                                        data: formData,
+                                    },
+                                    "*",
+                                );
+                                console.log(
+                                    "📋 Form submission data relayed to parent window",
+                                );
+                            } catch (err) {
+                                console.error(
+                                    "❌ Failed to relay form submission:",
+                                    err,
+                                );
+                            }
+                        }
+                    });
+
+                    console.log("📋 Form submission monitoring enabled");
+                } catch (err) {
+                    console.warn(
+                        "📋 Cannot monitor form submission - CSP restriction:",
+                        err,
+                    );
+                }
+            },
+
+            debouncedScroll: function (scrollOffset, eventType) {
+                if (this.scrollTimeout) {
+                    clearTimeout(this.scrollTimeout);
+                }
+
+                const delays = {
+                    date: 500,
+                    time: 100,
+                    calendar: 100,
+                };
+
+                const delay = delays[eventType] || 100;
+
+                this.scrollTimeout = setTimeout(() => {
+                    if (!this.isScrolling) {
+                        this.isScrolling = true;
+                        this.scrollToIframeContent(scrollOffset, eventType);
+
+                        setTimeout(() => {
+                            this.isScrolling = false;
+                        }, 800);
+                    }
+                }, delay);
+            },
+
+            scrollToIframeContent: function (scrollOffset, eventType) {
+                const iframeRect = this.iframe.getBoundingClientRect();
+                const iframeTop = window.scrollY + iframeRect.top;
+                const isMobile = window.innerWidth <= 768;
+                const navBarHeight = isMobile
+                    ? this.MOBILE_NAV_HEIGHT
+                    : this.DESKTOP_NAV_HEIGHT;
+
+                let targetScroll = iframeTop + scrollOffset;
+
+                // Apply navigation bar offset for both mobile and desktop
+                switch (eventType) {
+                    case "date":
+                        targetScroll = targetScroll - navBarHeight;
+                        break;
+                    case "time":
+                        const iframeHeight = this.iframe.offsetHeight;
+                        if (isMobile) {
+                            targetScroll =
+                                iframeTop +
+                                iframeHeight -
+                                window.innerHeight +
+                                navBarHeight +
+                                20;
+                        } else {
+                            targetScroll = targetScroll - navBarHeight;
+                        }
+                        break;
+                    case "confirmation":
+                        // Position confirmation box at the top of the viewport
+                        targetScroll = iframeTop + scrollOffset;
+                        break;
+                    case "calendar":
+                        targetScroll = targetScroll - navBarHeight;
+                        break;
+                    default:
+                        targetScroll = targetScroll - navBarHeight;
+                        break;
+                }
+
+                window.scrollTo({
+                    top: Math.max(0, targetScroll),
+                    behavior: "smooth",
+                });
+            },
+
+            handleMessage: function (event) {
+                const data = event.data;
+                console.log("Received message from iframe:", data);
+
+                // Handle JotForm height messages
+                if (typeof data === "string" && data.startsWith("setHeight:")) {
+                    const h = parseInt(data.split(":")[1] || "0", 10);
+                    if (!isNaN(h) && this.contactForm) {
+                        this.contactForm.style.height = h + "px";
+                    }
+                    return;
+                }
+
+                // Handle JotForm submission messages and relay to parent
+                if (
+                    data.type === "jotformSubmission" &&
+                    event.source === this.contactForm.contentWindow &&
+                    window.parent !== window
+                ) {
+                    console.log("📋 JotForm submitted with data:", data);
+                    // Relay the submission data to the parent window for analytics
+                    try {
+                        window.parent.postMessage(
+                            {
+                                type: "jotformSubmission",
+                                data: data.data,
+                            },
+                            "*",
+                        );
+                        console.log(
+                            "📋 Relayed submission data to parent window",
+                        );
+                    } catch (err) {
+                        console.error(
+                            "❌ Failed to relay submission data to parent:",
+                            err,
+                        );
+                    }
+                    return;
+                }
+
+                switch (data.type) {
+                    case "pickerHeight":
+                        this.iframe.style.height = data.value + "px";
+                        
+                        // Preload JotForm after first render for instant "Upload Documents" display
+                        if (!this.jotformPreloadStarted) {
+                            this.jotformPreloadStarted = true;
+                            setTimeout(() => {
+                                this.preloadJotForm();
+                            }, 1000); // Wait 1 second after picker loads, then preload
+                        }
+                        break;
+
+                    case "datePicked":
+                        // Check if we have lastSlotBottom for bottom-flush positioning
+                        if (data.lastSlotBottom !== undefined) {
+                            // Calculate bottom-flush scroll: position last slot at bottom of viewport
+                            const iframeRect =
+                                this.iframe.getBoundingClientRect();
+                            const iframeTop = window.scrollY + iframeRect.top;
+                            const isMobile = window.innerWidth <= 768;
+                            const navBarHeight = isMobile
+                                ? this.MOBILE_NAV_HEIGHT
+                                : this.DESKTOP_NAV_HEIGHT;
+
+                            // lastSlotBottom is relative to iframe top
+                            // We want: iframeTop + lastSlotBottom = window.scrollY + window.innerHeight - navBarHeight
+                            // So: window.scrollY = iframeTop + lastSlotBottom - window.innerHeight + navBarHeight
+                            const targetScroll =
+                                iframeTop +
+                                data.lastSlotBottom -
+                                window.innerHeight +
+                                navBarHeight +
+                                20;
+
+                            window.scrollTo({
+                                top: Math.max(0, targetScroll),
+                                behavior: "smooth",
+                            });
+                        } else {
+                            // Fallback to original behavior
+                            this.debouncedScroll(data.scrollNeeded, "date");
+                        }
+                        console.log("Date selected:", data.date);
+                        break;
+
+                    case "timePicked":
+                        this.debouncedScroll(data.scrollNeeded, "confirmation");
+                        console.log("Time selected, showing confirmation");
+                        break;
+
+                    case "continueToForm":
+                        console.log(
+                            "📅 Continuing to form",
+                            data.file_upload_bool ? "for file upload" : "with appointment data"
+                        );
+
+                        // Store the data (but don't send yet for appointments)
+                        if (data.file_upload_bool) {
+                            // File upload flow already handled in tab click
+                            console.log("File upload flow - JotForm already shown with data");
+                            return;
+                        } else {
+                            // Normal appointment booking flow
+                            this.pendingAppointmentData = data.appointment;
+                            this.pendingSlotData = data.slotData;
+                        }
+
+                        // Load form iframe if not yet loaded
+                        if (!this.formLoaded) {
+                            this.contactForm.src =
+                                "https://md-tools.vercel.app/form-contact-with-script.html";
+                            this.formLoaded = true;
+                            console.log("📝 Loading JotForm for appointment...");
+                            
+                            // Wait for JotForm to load
+                            this.contactForm.onload = () => {
+                                console.log("✅ JotForm loaded for appointment");
+                                // Send appointment data immediately
+                                this.sendFormData();
+                                // Show JotForm after data is sent
+                                setTimeout(() => {
+                                    this.contactForm.classList.add("active");
+                                    console.log("✅ JotForm shown with appointment data");
+                                }, 100);
+                            };
+                        } else {
+                            // JotForm already loaded - send data immediately then show
+                            this.sendFormData();
+                            setTimeout(() => {
+                                this.contactForm.classList.add("active");
+                                console.log("✅ JotForm shown with appointment data");
+                            }, 50);
+                        }
+
+                        // Scroll for appointment booking
+                        setTimeout(() => {
+                            const iframeRect =
+                                this.iframe.getBoundingClientRect();
+                            const iframeTop = window.scrollY + iframeRect.top;
+                            const isMobile = window.innerWidth <= 768;
+                            const navBarHeight = isMobile
+                                ? this.MOBILE_NAV_HEIGHT
+                                : this.DESKTOP_NAV_HEIGHT;
+
+                            // scrollNeeded is the top of the confirmation box within the iframe
+                            const confirmationTop =
+                                iframeTop + (data.scrollNeeded || 0);
+
+                            window.scrollTo({
+                                top: confirmationTop - navBarHeight - 70,
+                                behavior: "smooth",
+                            });
+                        }, 100);
+
+                        // Set iframe height for appointment confirmation
+                        this.iframe.style.height =
+                            (data.confirmationBottom ||
+                                this.iframe.offsetHeight) + "px";
+                        break;
+
+                    case "chooseAnotherTime":
+                        // Hide the JotForm (remove .active class)
+                        this.contactForm.classList.remove("active");
+
+                        // Show and reset the appointment picker (remove .hidden class)
+                        if (this.iframe) {
+                            this.iframe.classList.remove("hidden");
+                            this.iframe.style.height = "auto";
+                        }
+
+                        // Update tab state
+                        const scheduleTab =
+                            document.getElementById("scheduleApptTab");
+                        const uploadTab =
+                            document.getElementById("uploadDocsTab");
+                        if (scheduleTab && uploadTab) {
+                            scheduleTab.classList.add("active");
+                            uploadTab.classList.remove("active");
+                        }
+
+                        // Preserve URL parameters when resetting
+                        const urlParams = this.getURLParameters();
+                        let resetSrc = `https://md-tools.vercel.app/appointment-picker.html`;
+                        if (Object.keys(urlParams).length > 0) {
+                            const iframeParams = new URLSearchParams({ cb: Date.now() });
+                            if (urlParams.appt_type) {
+                                iframeParams.set('appointment_type', urlParams.appt_type);
+                            }
+                            resetSrc = `https://md-tools.vercel.app/appointment-picker.html`;
+                        }
+                        
+                        this.iframe.src = resetSrc;
+                        this.iframe.onload = () => {
+                            this.scrollToIframeContent(0, "calendar");
+                            this.iframe.onload = null;
+                        };
+                        console.log(
+                            "chooseAnotherTime: form hidden, picker reset with params preserved",
+                        );
+                        break;
+
+                    case "scrollToForm":
+                        console.log("📋 Received scrollToForm message");
+
+                        // Ensure form is visible
+                        if (this.contactForm) {
+                            this.contactForm.classList.add("active");
+                        }
+
+                        // Load form if not already loaded
+                        if (!this.formLoaded) {
+                            this.contactForm.src =
+                                "https://md-tools.vercel.app/form-contact-with-script.html";
+                            this.formLoaded = true;
+                        }
+
+                        // Scroll to the form
+                        setTimeout(() => {
+                            const formRect =
+                                this.contactForm.getBoundingClientRect();
+                            const scrollNeeded = Math.max(0, formRect.top - 20);
+                            console.log(
+                                "📋 Scrolling to form, scroll needed:",
+                                scrollNeeded,
+                            );
+
+                            window.scrollTo({
+                                top: window.pageYOffset + scrollNeeded,
+                                behavior: "smooth",
+                            });
+                        }, 100);
+                        break;
+                }
+            },
+
+            preloadJotForm: function() {
+                // Preload JotForm iframe immediately so it's ready when user clicks "Upload Documents"
+                if (!this.formLoaded && this.contactForm) {
+                    console.log("🚀 Preloading JotForm iframe for instant display...");
+                    this.contactForm.src = "https://md-tools.vercel.app/form-contact-with-script.html";
+                    this.formLoaded = true;
+                    
+                    this.contactForm.onload = () => {
+                        console.log("✅ JotForm preloaded and ready");
+                    };
+                }
+            },
+
+            setupEventListeners: function () {
+                // Handle messages from iframes
+                window.addEventListener("message", (event) =>
+                    this.handleMessage(event),
+                );
+
+                // Handle iframe load events
+                this.iframe.addEventListener("load", function () {
+                    console.log(
+                        "Enhanced Webflow appointment scheduler loaded",
+                    );
+                });
+
+                this.contactForm.addEventListener("load", () => {
+                    console.log(
+                        "📋 Enhanced Webflow JotForm iframe loaded successfully",
+                    );
+                    // Attempt to monitor form submission after a delay
+                    setTimeout(() => {
+                        this.monitorFormSubmission();
+                    }, 2000);
+                });
+
+                this.contactForm.addEventListener("error", function (e) {
+                    console.error(
+                        "📋 Error loading Enhanced Webflow JotForm iframe:",
+                        e,
+                    );
+                });
+            },
+        };
+
+        // Initialize when DOM is ready
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", () =>
+                WebflowAppointmentBooking.init(),
+            );
+        } else {
+            WebflowAppointmentBooking.init();
+        }
+
+        // Make it globally accessible for debugging
+        window.WebflowAppointmentBooking = WebflowAppointmentBooking;
+    })();
+</script>
+</body>
+</html>

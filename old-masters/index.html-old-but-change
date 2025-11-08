@@ -1,0 +1,328 @@
+<!-- calendar-fix-bundle-v55 -->
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Appointment Booking</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 0;
+            }
+
+            /* Default iframe styling */
+            .appointment-iframe {
+                width: 100% !important;
+                max-width: 100% !important;
+                border: none !important;
+                overflow: hidden;
+                display: block !important;
+                transition: height 0.3s ease;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                box-sizing: border-box !important;
+                vertical-align: top !important;
+            }
+
+            /* Mobile-specific iframe styling */
+            @media screen and (max-width: 768px) and (pointer: coarse) {
+                .appointment-iframe {
+                    margin: 0 -15px !important;
+                }
+            }
+
+            /* Default iframe behavior for desktop (even when narrow) */
+            iframe {
+                margin: 0 auto !important;
+                padding: 0 !important;
+                border: 0 !important;
+                outline: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                display: block !important;
+            }
+
+            /* Aggressive edge-to-edge styling only on actual mobile devices */
+            @media screen and (max-width: 768px) and (pointer: coarse) {
+                iframe {
+                    margin: 0 -15px !important;
+                    width: calc(100% + 30px) !important;
+                    max-width: calc(100% + 30px) !important;
+                }
+
+                iframe[src*="appointment"], 
+                iframe[src*="form-appt-picker"], 
+                iframe[src*="form-contact"] {
+                    width: calc(100% + 30px) !important;
+                    margin: 0 -15px !important;
+                }
+            }
+
+            /* Ensure parent containers don't constrain width */
+            html, body {
+                width: 100%;
+                max-width: none;
+            }
+
+            /* iOS Safari specific fixes */
+            @supports (-webkit-touch-callout: none) {
+                iframe {
+                    /* Reset negative margins on iOS */
+                    margin: 0 !important;
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    /* Remove transform that can cause rendering issues */
+                    transform: translateZ(0);
+                    -webkit-transform: translateZ(0);
+                }
+                
+                .appointment-iframe {
+                    margin: 0 !important;
+                    width: 100% !important;
+                    max-width: 100% !important;
+                }
+            }
+
+            /* Additional iOS WebKit specific targeting */
+            @media screen and (-webkit-min-device-pixel-ratio: 0) {
+                _::-webkit-full-page-media, _:future, :root iframe {
+                    margin: 0 !important;
+                    width: 100% !important;
+                    max-width: 100% !important;
+                }
+            }
+
+            /* Simple iframe switching - no complex positioning */
+            .iframe-container {
+                width: 100%;
+            }
+
+            .appointment-iframe {
+                width: 100%;
+                border: none;
+                transition: opacity 0.3s ease;
+            }
+
+            #appointmentFrame {
+                display: block;
+            }
+
+            #contactForm {
+                display: none;
+            }
+        
+#contactForm { display: none !important; }
+#contactForm.active { display: block !important; }
+</style>
+    </head>
+    <body>
+        <div class="iframe-container">
+            <iframe
+                id="appointmentFrame"
+                class="appointment-iframe"
+                src="https://md-tools.vercel.app/appointment-picker.html?v=55"
+                frameborder="0"
+                scrolling="no"
+            >
+            </iframe>
+
+            <iframe
+                id="contactForm"
+                class="appointment-iframe"
+                src=""
+                frameborder="0"
+                scrolling="no"
+                style="display: none;"
+            >
+            </iframe>
+        </div>
+
+        <script>
+            const iframe = document.getElementById("appointmentFrame");
+            
+// ───────────────────────────────────────────
+// Bridge data into JotForm field 101
+let pendingAppointmentData = null;
+function sendAppointmentData() {
+    if (!pendingAppointmentData) return;
+    try {
+        if (contactForm && contactForm.contentWindow) {
+            contactForm.contentWindow.postMessage({
+                type: "appointmentSelected",
+                data: { label: pendingAppointmentData }
+            }, "*");
+            pendingAppointmentData = null;
+        }
+    } catch(err) {
+        console.error("❌ sendAppointmentData failed:", err);
+    }
+}
+// ───────────────────────────────────────────
+const contactForm = document.getElementById("contactForm");
+            let formLoaded = false;
+
+            // Unified mobile navigation bar height setting
+            const MOBILE_NAV_HEIGHT = 120;
+
+            // Debouncing variables to prevent jerky scrolling
+            let scrollTimeout = null;
+            let isScrolling = false;
+
+            // Debounced scroll function
+            function debouncedScroll(scrollOffset, eventType) {
+                if (scrollTimeout) {
+                    clearTimeout(scrollTimeout);
+                }
+
+                // Different delays for different events
+                const delays = {
+                    date: 500, // Smooth date selection timing
+                    time: 100, // Keep original speed for time selection
+                    calendar: 100, // Keep original speed for calendar return
+                };
+
+                const delay = delays[eventType] || 100;
+
+                scrollTimeout = setTimeout(() => {
+                    if (!isScrolling) {
+                        isScrolling = true;
+                        scrollToIframeContent(scrollOffset, eventType);
+
+                        // Reset scrolling flag after animation completes
+                        setTimeout(() => {
+                            isScrolling = false;
+                        }, 800); // Match smooth scroll duration
+                    }
+                }, delay);
+            }
+
+            // Handle messages from the iframe
+            window.addEventListener("message", function (event) {
+                // Security: In production, verify event.origin matches your iframe domain
+                // if (event.origin !== 'https://your-iframe-domain.com') return;
+
+                const data = event.data;
+                console.log("Received message from iframe:", data);
+
+                // Handle JotForm height messages
+                if (typeof data === "string" && data.startsWith("setHeight:")) {
+                    const h = parseInt(data.split(":")[1] || "0", 10);
+                    if (!isNaN(h) && contactForm) {
+                        contactForm.style.height = h + "px";
+                    }
+                    return;
+                }
+                
+                // Handle JotForm submission messages
+                if (data.type === "jotformSubmission") {
+                    console.log("📋 JotForm submitted with data:", data);
+                    // Handle form submission here if needed
+                    return;
+                }
+
+                switch (data.type) {
+                    case "pickerHeight":
+                        // Update iframe height dynamically
+                        iframe.style.height = data.value + "px";
+                        break;
+
+                    case "datePicked":
+                        // Scroll to show time slots within iframe
+                        debouncedScroll(data.scrollNeeded, "date");
+                        console.log("Date selected:", data.date);
+                        break;
+
+                    case "timePicked":
+                        // Align calendar top
+                        scrollToIframeContent(0, "calendar");
+                        // Show JotForm if needed
+                        if (!formLoaded) { contactForm.src = "https://md-tools.vercel.app/form-contact-with-script.html"; formLoaded = true; }
+                        contactForm.classList.add("active");
+                        break;
+
+                    case "continueToForm":
+                        if (!formLoaded) { contactForm.src = "https://md-tools.vercel.app/form-contact-with-script.html"; formLoaded = true; }
+                        // Resize appointment iframe
+                        iframe.style.height = (data.confirmationBottom || iframe.offsetHeight) + "px";
+                        // Show JotForm
+                        contactForm.classList.add("active");
+                        // Scroll calendar into view
+                        debouncedScroll(data.scrollNeeded, "calendar");
+                        pendingAppointmentData = data.appointment;
+                        setTimeout(() => sendAppointmentData(), 1000);
+                        break;
+
+                    case "chooseAnotherTime":
+                        // Hide JotForm
+                        contactForm.classList.remove("active");
+                        // Reload picker with cache-buster
+                        iframe.src = `https://md-tools.vercel.app/appointment-picker.html?v=55&cb=${Date.now()}`;
+
+                        iframe.style.height = "auto";
+                        iframe.onload = () => { scrollToIframeContent(0, "calendar"); iframe.onload = null; };
+iframe.style.height = "auto";
+                        iframe.onload = () => {
+                            scrollToIframeContent(0, "calendar");
+                            iframe.onload = null;
+                        };
+                        console.log("chooseAnotherTime: form hidden, picker reset");
+                        break;
+                }
+            });
+
+            function scrollToIframeContent(scrollOffset, eventType) {
+                const iframeRect = iframe.getBoundingClientRect();
+                const iframeTop = window.scrollY + iframeRect.top;
+                const isMobile = window.innerWidth <= 768;
+                const navBarHeight = isMobile ? MOBILE_NAV_HEIGHT : 0;
+
+                // Calculate target scroll position
+                let targetScroll = iframeTop + scrollOffset;
+
+                // For mobile, adjust based on the specific event type
+                if (isMobile) {
+                    switch (eventType) {
+                        case "date":
+                            // Date picked - scroll to time slots (subtract nav bar)
+                            targetScroll = targetScroll - navBarHeight;
+                            break;
+                        case "time":
+                            // Time picked - scroll to bottom of iframe to show confirmation buttons
+                            const iframeHeight = iframe.offsetHeight;
+                            targetScroll = iframeTop + iframeHeight - window.innerHeight + navBarHeight + 20;
+                            break;
+                        case "calendar":
+                            // Choose another time - scroll back to calendar (subtract nav bar)
+                            targetScroll = targetScroll - navBarHeight;
+                            break;
+                        default:
+                            // Default behavior - subtract nav bar
+                            targetScroll = targetScroll - navBarHeight;
+                            break;
+                    }
+                }
+
+                window.scrollTo({
+                    top: Math.max(0, targetScroll),
+                    behavior: "smooth",
+                });
+            }
+
+            // Handle iframe load events
+            iframe.addEventListener("load", function () {
+                console.log("Appointment scheduler loaded");
+            });
+            
+            contactForm.addEventListener("load", function () {
+                console.log("📋 JotForm iframe loaded successfully");
+                console.log("📋 JotForm iframe src:", contactForm.src);
+                console.log("📋 JotForm iframe contentWindow:", contactForm.contentWindow);
+            });
+            
+            contactForm.addEventListener("error", function (e) {
+                console.error("📋 Error loading JotForm iframe:", e);
+            });
+        </script>
+    </body>
+</html>
